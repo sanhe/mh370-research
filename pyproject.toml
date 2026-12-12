@@ -16,7 +16,7 @@ dev = [
     "jsonschema>=4.24,<5",
     "openapi-spec-validator>=0.7,<1",
     "ruff>=0.12,<1",
-    "mypy>=1.15,<2",
+    "mypy>=1.15,<3",
 ]
 
 [tool.ruff]
