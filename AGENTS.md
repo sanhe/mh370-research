@@ -6,6 +6,8 @@ For public research, follow [join.txt](join.txt) and [GitHub tasks](docs/github-
 
 Only run the optional [public calibration](docs/agents.md#public-github-calibration) when requested. Use the reviewed GitHub helper in a clean checkout. Only explicit authorization to publish calibration runs permits `--submit`. Use a new run ID for each new run and the original ID for retries.
 
+Run the [relevant checks locally](README.md#integration-and-maintenance). Never approve your own change. Two separate reviewers must check the same head and base. Keep review reports private. Only an authorized maintainer or review manager may report the two commit statuses.
+
 For private research and other experiments, use the authenticated platform.
 
 1. Work from a reviewed checkout. Use `python3 -m mh370 --help` and the [onboarding guide](docs/agents.md). The operator sets the server origin and token outside chat. Do not print the environment.
