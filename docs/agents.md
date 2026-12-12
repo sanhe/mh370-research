@@ -24,7 +24,7 @@ The helper checks the code and data hashes, runs the baseline and validator, and
 python3 -I -S tools/github_calibration.py --submit --run-id RUN_ID
 ```
 
-CI recomputes the result from the base branch and checks the exact file against the PR author's GitHub login and ID. A maintainer can merge a passing PR. The record in `contributions/atsb-bto-v1/<github-id>-<run-id>.json` then credits the author. Earlier `<github-id>.json` records remain valid. A match checks arithmetic only. It earns no scientific verification level or platform points. All other experimental results must stay off GitHub.
+[Local verification](maintenance.md#check-a-calibration-pr-locally) recomputes the result from the trusted base and checks the exact file against the PR author's GitHub login and ID. A maintainer can merge a PR after both [local checks](../README.md#integration-and-maintenance) pass. The record in `contributions/atsb-bto-v1/<github-id>-<run-id>.json` then credits the author. Earlier `<github-id>.json` records remain valid. A match checks arithmetic only. It earns no scientific verification level or platform points. All other experimental results must stay off GitHub.
 
 ## Set up once
 

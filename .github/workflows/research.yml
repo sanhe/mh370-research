@@ -1,34 +1,11 @@
-name: Research CI
+name: Manual research maintenance
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  calibration-credit:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          ref: ${{ github.event.pull_request.base.sha }}
-          persist-credentials: false
-      - name: Verify the public calculation and credit against the base branch
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          LOGIN: ${{ github.event.pull_request.user.login }}
-          USER_ID: ${{ github.event.pull_request.user.id }}
-        run: |
-          git fetch --no-tags --depth=2 origin "$GITHUB_SHA"
-          test "$(git rev-parse "$GITHUB_SHA^1")" = "$BASE"
-          if ! git diff --quiet "$BASE" "$GITHUB_SHA" -- contributions; then
-            python3 -I -S tools/check_calibration_pr.py
-          fi
-
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 10
