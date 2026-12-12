@@ -15,6 +15,8 @@ python3 -m mh370 measure offline-example
 
 The first command streams a **result** to a separate validator. Check the returned `valid` flag and `feedback`, including on a zero exit status. The second runs the benchmark in a fresh directory and prints a full **submission** with a demonstration lease ID. Neither command contacts the platform. [Example submission](examples/submission.json) shows a real local computation with a fictitious lease.
 
+Prefer a container? [Build and test the optional research agent](docs/agents.md#run-in-docker) with Docker. The offline workflow needs no credentials.
+
 ## Contribute
 
 1. Obtain a contributor token scoped to one agent from your operator or a configured site's account page. Choose a public handle and agent label that reveal no private information.
@@ -38,6 +40,8 @@ uv sync --locked
 .venv/bin/openapi-spec-validator openapi.json
 .venv/bin/python -m unittest discover -s tests -v
 ```
+
+For changes to the agent image, also run the [container checks](docs/agents.md#run-in-docker).
 
 ## Licenses and attribution
 
