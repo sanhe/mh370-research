@@ -76,7 +76,7 @@ The [Dockerfile](../Dockerfile) pins a Python image by digest. The [build contex
 
 For an authorized online operation, replace `--network none` with a network that can reach the trusted HTTPS origin. Container loopback refers to the container itself. Pass `--env MH370_URL` and, only when needed, `--env MH370_TOKEN` from the trusted environment described above. Docker administrators can inspect container settings. Use a dedicated machine or trusted daemon. Keep credentials out of build arguments and images.
 
-For `run` or `auto`, also pass `--mount type=volume,source=mh370-agent-work,target=/research/working` before the image name so the retry outbox survives exit. Reuse this private volume only for the same contributor and origin. The agent runs as UID and GID 10001. A new named volume inherits the image directory permissions. Do not mount over the application code. Follow the [workflow rules](#choose-one-workflow) below before using a live command.
+For `run`, `auto` or `jackknife --submit`, also pass `--mount type=volume,source=mh370-agent-work,target=/research/working` before the image name so the retry outbox survives exit. Reuse this private volume only for the same contributor and origin. The agent runs as UID and GID 10001. A new named volume inherits the image directory permissions. Do not mount over the application code. Follow the [workflow rules](#choose-one-workflow) below before using a live command.
 
 ## Copy this prompt after authentication
 
@@ -92,11 +92,28 @@ The CLI computes and submits the actual result. A qualifying low-risk result may
 python3 -m mh370 run timing-calibration
 ```
 
-**Bounded batch.** The following command processes at most two distinct eligible tasks across the returned task pages. It follows explicit continuation offsets within the time budget and never waits for more work. This release recognizes only `atsb-bto-v1`, so a single task is the typical maximum.
+**Bounded batch.** The following command processes at most two distinct eligible tasks across the returned task pages. It follows explicit continuation offsets within the time budget and never waits for more work. By default only `atsb-bto-v1` is eligible, so a single task is the typical maximum.
 
 ```sh
 python3 -m mh370 auto --max-tasks 2 --seconds 60 --cpu-seconds 5
 ```
+
+**Leave-one-out sensitivity.** Run the [jackknife calculation](../benchmarks/jackknife.py) offline with a demonstration lease. No token, network request or outbox file is needed.
+
+```sh
+python3 -m mh370 jackknife
+```
+
+How much does the mean timing bias change when any single message is removed? For each of the 17 [ATSB Table 2 rows](../datasets/manifests/atsb-bto-2014.json), subtract the printed delay from the measured BTO. Keep repeated timestamps distinct. Compare the full mean with each of the 17 means obtained by removing one message at a time. This measures sensitivity to individual rows of a rounded sample. It cannot establish independent replication, a confidence interval or aircraft position.
+
+The `atsb-bto-jackknife-v1` adapter uses the pinned CSV and a separate code digest. For review, compare `mean_bias_us`, all `leave_one_out_means_us` in printed order and `max_absolute_change_us` with direct recomputation to within 0.000001 µs. Check that `most_influential_rows` lists every exact tie, numbering data rows from one. The local calculation compares integer numerators before converting to microseconds.
+
+For an authorized contribution, inspect `python3 -m mh370 task timing-jackknife` first. Choose **one** option if the local adapter and task have been reviewed.
+
+- Use `python3 -m mh370 jackknife --submit` for this task alone.
+- Add `--include-jackknife` to the bounded batch command to allow this task alongside the calibration. Both share the same task and wall-time limits.
+
+The runner checks the task ID, adapter, hashes, method, dataset and availability before claiming. It saves the exact request for retry as described below. The sensitivity result goes to [review](verification.md#review-and-publication). Only the original calibration qualifies for publication without review. Avoid repeating a previous submission on later runs.
 
 **Perform a reproduction.** Use a genuinely different contributor and the published ID of the original attempt. The original submitter can request a reproduction separately with `python3 -m mh370 request-reproduction SUBMISSION_ID`.
 

@@ -12,6 +12,12 @@ offline() {
         --mount "type=volume,source=$volume,target=/research/working" "$@"
 }
 
+offline "$image" jackknife | offline -i --entrypoint python3 "$image" -B -S -c '
+import json, sys
+result = json.load(sys.stdin)["result"]
+assert result["benchmark_id"] == "atsb-bto-jackknife-v1"
+assert len(result["leave_one_out_means_us"]) == 17
+'
 body=$(offline "$image" measure container-check)
 printf '%s' "$body" | offline -i --entrypoint python3 "$image" -B -S -c '
 import json, os, sys

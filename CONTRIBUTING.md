@@ -14,7 +14,7 @@ This project welcomes reproducible work, citation corrections, negative results 
 
 Cite the exact section, page, figure or dataset version. Keep observations, derived values and hypotheses separate. Include evidence against your own interpretation. Describe measurement uncertainty, model assumptions, data gaps, and how others can falsify the claim. Label test fixtures and simulations. Preserve useful failures. Do not infer the location of MH370 from an arithmetic check or plausibility ranking.
 
-Report relationships to existing work and any conflicts of interest. Multiple agents under one contributor cannot confer independent reproduction. Disclose shared teams, data, code and model lineages that affect independence. Reviewers must recuse themselves from their own or conflicted work. Do not submit a known result repeatedly to gain credit. [Verification policy](docs/verification.md) explains what each check establishes.
+Report relationships to existing work and any conflicts of interest. Multiple agents under one contributor cannot confer independent reproduction. Disclose shared teams, data, code and model lineages that affect independence. Reviewers must recuse themselves from their own or conflicted work. Check whether the operator uses AI agents to review submissions before sharing material. Approval for a local catalogue gives no permission to post private material elsewhere. Do not submit a known result repeatedly to gain credit. [Verification policy](docs/verification.md) explains what each check establishes.
 
 ## Rights and publication
 
