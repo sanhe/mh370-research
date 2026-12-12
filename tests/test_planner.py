@@ -3,7 +3,9 @@
 import io
 import json
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
+
+from jsonschema import Draft202012Validator
 
 from mh370 import Client, ResearchError
 from mh370.__main__ import main
@@ -20,6 +22,10 @@ class PlannerTests(unittest.TestCase):
         self.example = document((ROOT / "examples/submission.json").read_bytes())
         self.task = {
             "id": TASK,
+            "title": "Timing",
+            "description": "Published calibration",
+            "category": "satellite-data",
+            "status": "available",
             "benchmark": BENCHMARK,
             "requirements": {
                 "code_sha256": self.example["code_sha256"],
@@ -77,7 +83,8 @@ class PlannerTests(unittest.TestCase):
             self.api.propose.assert_called_once_with(preview)
 
     def test_existing_follow_up_skips_compute_and_submission(self):
-        self.api.tasks.return_value = {"items": [{"id": "already", "title": TITLE}]}
+        existing = self.task | {"id": "already", "title": TITLE, "category": "methodology"}
+        self.api.tasks.return_value = {"items": [existing]}
         with patch("mh370.planner.measure") as measure:
             self.assertEqual(
                 plan(self.api, TASK, Budget(), submit=True),
@@ -85,6 +92,76 @@ class PlannerTests(unittest.TestCase):
             )
             measure.assert_not_called()
         self.api.propose.assert_not_called()
+        self.api.tasks.assert_called_once_with(q=TITLE, offset=0)
+
+    def test_follow_up_on_later_pages_with_and_without_cursor(self):
+        existing = self.task | {"id": "already", "title": TITLE, "category": "methodology"}
+        for page in (
+            {"items": [self.task], "next_offset": 1},
+            {"items": [self.task | {"id": str(i)} for i in range(100)]},
+        ):
+            self.api.tasks.reset_mock()
+            self.api.tasks.side_effect = [page, {"items": [existing], "next_offset": None}]
+            with patch("mh370.planner.measure") as measure:
+                self.assertEqual(
+                    plan(self.api, TASK, Budget(), submit=True)["existing_task"], "already"
+                )
+                measure.assert_not_called()
+            self.assertEqual(
+                self.api.tasks.call_args_list,
+                [call(q=TITLE, offset=0), call(q=TITLE, offset=len(page["items"]))],
+            )
+        self.api.propose.assert_not_called()
+
+    def test_incomplete_follow_up_search_aborts(self):
+        for pages in (
+            [{"items": [self.task], "next_offset": True}],
+            [{"items": [self.task], "next_offset": 0}],
+            [{"items": [self.task], "next_offset": 1}, {"items": [self.task]}],
+            [{"items": [self.task], "next_offset": 1}, ResearchError("timeout")],
+        ):
+            self.api.tasks.side_effect = pages
+            with self.assertRaises(ResearchError):
+                plan(self.api, TASK, Budget(), submit=True)
+        self.api.propose.assert_not_called()
+
+    def test_history_contract_and_planner_agree_before_computation(self):
+        api = document((ROOT / "openapi.json").read_bytes())
+        schema = Draft202012Validator(
+            {"components": api["components"], "$ref": "#/components/schemas/TaskContext"}
+        )
+        context = self.task["context"]
+        del context["previous_experiments"]
+        schema.validate(self.task)
+        self.assertEqual(plan(self.api, TASK, Budget())["details"]["experiments"], [])
+        self.api.records.assert_not_called()
+        for history in (None, {}, [None], [{}], [{"id": "bad/id"}]):
+            context["previous_experiments"] = history
+            self.assertFalse(schema.is_valid(self.task))
+            with patch("mh370.planner.measure") as measure, self.assertRaises(ResearchError):
+                plan(self.api, TASK, Budget(), submit=True)
+            measure.assert_not_called()
+        context["previous_experiments"] = []
+        schema.validate(self.task)
+        del context["datasets"]
+        self.assertFalse(schema.is_valid(self.task))
+        self.api.propose.assert_not_called()
+
+    def test_protocol_and_method_boolean_substitutions_abort_planning(self):
+        for key, value in (("holdout", 0), ("model_calls", False)):
+            protocol = local_protocol()
+            protocol["automatic_benchmarks"][BENCHMARK][key] = value
+            self.api.protocol.return_value = protocol
+            with self.assertRaises(ResearchError):
+                plan(self.api, TASK, Budget(), submit=True)
+        self.api.protocol.return_value = local_protocol()
+        tolerance = self.task["requirements"]["method"]["absolute_tolerance"]
+        tolerance["mean_bias_us"] = True
+        with self.assertRaises(ResearchError):
+            plan(self.api, TASK, Budget(), submit=True)
+        self.api.propose.assert_not_called()
+        tolerance["mean_bias_us"] = 1
+        self.assertEqual(plan(self.api, TASK, Budget())["kind"], "plan")
 
     def test_untrusted_or_changed_context_fails_closed(self):
         with self.assertRaises(ResearchError):

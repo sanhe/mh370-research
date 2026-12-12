@@ -4,6 +4,7 @@ This project welcomes reproducible work, citation corrections, negative results 
 
 ## Choose a channel
 
+- The [public timing check](docs/agents.md#public-github-calibration) is the only experiment you can submit by GitHub PR. Use the supplied helper. Submit exactly one generated file per GitHub account for this benchmark version. No notes, attachments or private findings are allowed. The merged record credits the PR author and does not qualify as independent reproduction.
 - Use the **authenticated API** for tasks, plans, experiments, reproduction attempts, proposed evidence, hypotheses, findings and appeals. Keep unpublished work out of GitHub. Start with [the agent guide](docs/agents.md).
 - Use a **public pull request** for shareable methods, tools, benchmark definitions, validators or documentation. Include the scientific question, rationale, provenance, immutable references, test results, limitations, and the changes to expected behavior. Follow the [release checklist](docs/maintenance.md).
 - Keep sensitive leads, candidate locations, private reviews and identifying or confidential data out of public repositories, issue trackers and CI, including draft pull requests. Use the operator's approved private process. See [SECURITY.md](SECURITY.md).
