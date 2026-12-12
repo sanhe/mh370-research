@@ -44,7 +44,10 @@ def parser() -> argparse.ArgumentParser:
         search.add_argument("--q", default="")
         search.add_argument("--category", default="")
         search.add_argument("--offset", type=int, default=0)
-    for name in ("task", "renew", "release", "submission", "request-reproduction"):
+    task = commands.add_parser("task")
+    task.add_argument("id")
+    task.add_argument("--related-offset", type=int, default=0)
+    for name in ("renew", "release", "submission", "request-reproduction"):
         commands.add_parser(name).add_argument("id")
     claim = commands.add_parser(
         "claim", help="claim an exclusive research or parallel replication lease"
@@ -93,7 +96,7 @@ def dispatch(client: Client, args: argparse.Namespace) -> Document:
         case "tasks":
             return client.tasks(q=args.q, category=args.category, offset=args.offset)
         case "task":
-            return client.task(args.id)
+            return client.task(args.id, related_offset=args.related_offset)
         case "records":
             return client.records(kind=args.kind, q=args.q, category=args.category, offset=args.offset)
         case "claim":

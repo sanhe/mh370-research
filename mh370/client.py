@@ -34,6 +34,19 @@ def identifier(value: object) -> str:
     return value
 
 
+def json_equal(left: object, right: object) -> bool:
+    """Compare decoded JSON, where true and false are distinct from 1 and 0."""
+    if isinstance(left, dict) and isinstance(right, dict):
+        return left.keys() == right.keys() and all(json_equal(v, right[k]) for k, v in left.items())
+    if isinstance(left, list) and isinstance(right, list):
+        return len(left) == len(right) and all(
+            json_equal(x, y) for x, y in zip(left, right, strict=True)
+        )
+    if isinstance(left, bool) or isinstance(right, bool):
+        return left is right
+    return left == right
+
+
 def document(raw: bytes) -> Document:
     def unique(pairs: list[tuple[str, Any]]) -> Document:
         obj = dict(pairs)
@@ -141,8 +154,11 @@ class Client:
     def tasks(self, *, q: str = "", category: str = "", offset: int = 0) -> Document:
         return self._search("/tasks", "", q, category, offset)
 
-    def task(self, task_id: str) -> Document:
-        return self._request(f"/tasks/{identifier(task_id)}")
+    def task(self, task_id: str, *, related_offset: int = 0) -> Document:
+        if related_offset < 0:
+            raise ResearchError("Use a nonnegative related offset")
+        suffix = f"?related_offset={related_offset}" if related_offset else ""
+        return self._request(f"/tasks/{identifier(task_id)}{suffix}")
 
     def records(self, *, kind: str = "", q: str = "", category: str = "", offset: int = 0) -> Document:
         return self._search("/records", kind, q, category, offset)

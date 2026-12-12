@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import platform
 import signal
 import subprocess
 import sys
 import tempfile
 from collections.abc import Iterator
-from contextlib import contextmanager, suppress
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -25,6 +26,7 @@ from .client import (
     ResearchError,
     document,
     identifier,
+    json_equal,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -155,21 +157,77 @@ def _save_attempt(body: Document) -> str:
     OUTBOX.mkdir(mode=0o700, parents=True, exist_ok=True)
     key = str(uuid4())
     path = OUTBOX / (key + ".json")
-    with path.open("x", encoding="utf-8") as file:
-        path.chmod(0o600)
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=OUTBOX) as file:
         json.dump(body, file, allow_nan=False, separators=(",", ":"), ensure_ascii=False)
+        file.flush()
+        os.fsync(file.fileno())
+        # A hard link publishes the complete private file atomically and never replaces an old key.
+        os.link(file.name, path)
     return key
+
+
+def task_rows(response: Document) -> list[Document]:
+    """Validate the entire discovery page before selecting any task."""
+    rows = response.get("items")
+    if not isinstance(rows, list) or len(rows) > 100:
+        raise ResearchError("Malformed task list")
+    for row in rows:
+        if (
+            not isinstance(row, dict)
+            or not all(
+                isinstance(row.get(k), str) for k in ("title", "category", "description", "status")
+            )
+            or not isinstance(row.get("requirements"), dict)
+            or "benchmark" not in row
+            or not isinstance(row["benchmark"], str | None)
+        ):
+            raise ResearchError("Malformed task list entry")
+        identifier(row.get("id"))
+    return rows
+
+
+def task_pages(client: Client, *, query: str = "") -> Iterator[list[Document]]:
+    """Follow explicit continuations within the caller's wall-clock budget."""
+    offset = 0
+    seen: set[str] = set()
+    while True:
+        page = client.tasks(q=query, offset=offset)
+        rows = task_rows(page)
+        ids = {row["id"] for row in rows}
+        if seen.intersection(ids):
+            raise ResearchError("Repeated task across search pages")
+        seen.update(ids)
+        legacy = offset + len(rows) if query and len(rows) == 100 else None
+        following = page.get("next_offset", legacy)
+        if following is not None and (
+            type(following) is not int or not rows or following != offset + len(rows)
+        ):
+            raise ResearchError("Incomplete task search")
+        yield rows
+        if following is None:
+            return
+        offset = following
 
 
 def compatible_task(task: Document) -> bool:
     pins = local_protocol()["automatic_benchmarks"][BENCHMARK]
     requirements = task.get("requirements")
+    context = task.get("context")
+    if not isinstance(context, dict) or context.get("datasets") != [pins["dataset_id"]]:
+        return False
+    history = context.get("previous_experiments", [])
+    if not isinstance(history, list):
+        return False
+    for entry in history:
+        if not isinstance(entry, dict):
+            return False
+        identifier(entry.get("id"))
     return (
         task.get("benchmark") == BENCHMARK
         and isinstance(requirements, dict)
         and requirements.get("code_sha256") == pins["code_sha256"]
         and requirements.get("datasets") == [pins["dataset_id"]]
-        and requirements.get("method") == document((ROOT / "benchmarks/atsb-bto-v1.json").read_bytes())
+        and json_equal(requirements.get("method"), document((ROOT / pins["definition"]).read_bytes()))
     )
 
 
@@ -199,7 +257,7 @@ def run(
     if task_id is None and (reproduce or supersedes):
         raise ResearchError("Target one task for reproduction or correction")
     with _deadline(budget.seconds):
-        if client.protocol() != local_protocol():
+        if not json_equal(client.protocol(), local_protocol()):
             raise ResearchError(
                 "Server and reviewed protocol differ. Review the release before continuing."
             )
@@ -207,18 +265,17 @@ def run(
         if task_id is not None:
             targets = [identifier(task_id)]
         else:
-            items = client.tasks().get("items")
-            if not isinstance(items, list):
-                raise ResearchError("Malformed task list")
-            targets = list(
-                dict.fromkeys(
-                    identifier(t.get("id"))
-                    for t in items
-                    if isinstance(t, dict)
-                    and t.get("status") == "available"
-                    and t.get("benchmark") == BENCHMARK
+            targets = []
+            for items in task_pages(client):
+                targets.extend(
+                    dict.fromkeys(
+                        t["id"]
+                        for t in items
+                        if t["status"] == "available" and t["benchmark"] == BENCHMARK
+                    )
                 )
-            )
+                if len(targets) >= budget.max_tasks:
+                    break
         for target in targets[: budget.max_tasks]:
             task = client.task(target)
             statuses = {"available", "leased"} if reproduce else {"available"}
@@ -238,11 +295,17 @@ def run(
                 _check_lease(lease, purpose)
                 body = measure(lease_id, budget, supersedes)
                 key = _save_attempt(body)
-            except _DeadlineExpired:
-                raise
+            except _DeadlineExpired as exc:
+                raise ResearchError(
+                    f"Wall-clock budget exhausted before submission. Run python3 -m mh370 release {lease_id}"
+                ) from exc
             except (OSError, ResearchError):
-                with suppress(ResearchError):
+                try:
                     client.release(lease_id)
+                except ResearchError as exc:
+                    raise ResearchError(
+                        f"Lease release unconfirmed. Retry python3 -m mh370 release {lease_id}"
+                    ) from exc
                 raise
             try:
                 receipt = client.submit(body, key=key)
