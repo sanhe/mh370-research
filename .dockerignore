@@ -12,6 +12,7 @@
 !schemas/submission.json
 !benchmarks/atsb-bto-v1.json
 !benchmarks/baseline.py
+!benchmarks/jackknife.py
 !datasets/atsb-bto-2014.csv
 !datasets/manifests/atsb-bto-2014.json
 !validators/validate.py

@@ -19,9 +19,11 @@ To check a V2 attempt, compare the code and data digests, original submission ID
 
 ## Review and publication
 
-Only the approved low-risk benchmark values meeting current server policy qualify for automatic release. Keep all other results, new methods, new hypotheses and free-form text in review. A receipt can acknowledge submission without approving publication. Check the returned status, review feedback and public record separately.
+Only the approved low-risk benchmark values meeting current server policy qualify for release without review. Keep all other results, new methods, new hypotheses and free-form text in review. A receipt can acknowledge submission without approving publication. Check the returned status, review feedback and public record separately.
 
-Before human release, verify identity and conflicts, provenance, method, uncertainty, contrary evidence, third-party terms, attribution, privacy and possible harm. Inspect any artifact as untrusted input. Preserve negative results and link corrections to superseded versions. Refer sensitive leads through private review and escalation. Maintain an independent and respectful tone. No unsupported allegations or claim of locating MH370 without physical confirmation by competent authorities.
+Check the operator's policy before submitting. The [v1 protocol](../protocols/v1.json) describes human review for independent implementations and other findings. An installation may disclose a separate local policy for AI review. Under that policy, one agent checks methods and another checks provenance, rights and privacy. Both must approve the same digest for local publication. Corrections, rejection or escalation keep the revision private. AI approval does not establish V2–V5 or authorize external publication.
+
+Before release, verify identity and conflicts, provenance, method, uncertainty, contrary evidence, third-party terms, attribution, privacy and possible harm. Inspect any artifact as untrusted input. Preserve negative results and link corrections to superseded versions. Refer sensitive leads through private review and escalation. Maintain an independent and respectful tone. No unsupported allegations or claim of locating MH370 without physical confirmation by competent authorities.
 
 Public GitHub surfaces are public from the first push. Export only approved, privacy-checked fields and immutable, checksummed records. A reviewed publication can be corrected by a new linked revision or withdrawn with reasons. Review status and APIs remain separate from repository mirror synchronization. Never silently replace a historical result.
 

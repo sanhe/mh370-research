@@ -10,7 +10,7 @@ from pathlib import Path
 
 from .client import ACCEPTED_STATUSES, MAX_REQUEST, Client, Document, ResearchError, document
 from .planner import plan
-from .runner import Budget, measure, run
+from .runner import JACKKNIFE_TASK, Budget, measure, run
 
 
 def _load(path: Path) -> Document:
@@ -64,6 +64,12 @@ def parser() -> argparse.ArgumentParser:
     make.add_argument("id", help="lease ID")
     make.add_argument("--supersedes")
     _limits(make)
+    jackknife = commands.add_parser(
+        "jackknife", help="preview a leave-one-row-out timing check offline", allow_abbrev=False
+    )
+    jackknife.set_defaults(id=JACKKNIFE_TASK, include_jackknife=True)
+    jackknife.add_argument("--submit", action="store_true", help="claim and submit for review")
+    _limits(jackknife)
     submit = commands.add_parser("submit", help="submit or retry a structured result")
     submit.add_argument("file", type=Path)
     submit.add_argument("--key", required=True, help="unique UUID, reuse only with an unchanged body")
@@ -80,8 +86,13 @@ def parser() -> argparse.ArgumentParser:
     one.add_argument("--reproduce", help="published submission ID from another contributor")
     one.add_argument("--supersedes", help="prior attempt ID to correct")
     _limits(one)
-    auto = commands.add_parser("auto", help="process only pinned benchmarks within explicit limits")
+    auto = commands.add_parser(
+        "auto", help="process only pinned benchmarks within explicit limits", allow_abbrev=False
+    )
     auto.add_argument("--max-tasks", type=int, required=True)
+    auto.add_argument(
+        "--include-jackknife", action="store_true", help="also allow timing-jackknife for review"
+    )
     _limits(auto, auto=True)
     return p
 
@@ -143,8 +154,12 @@ def main() -> int:
                 )
             )
             return 0
+        if args.command == "jackknife" and not args.submit:
+            budget = Budget(args.seconds, 1, args.cpu_seconds, args.memory_mib)
+            emit(measure("offline-jackknife", budget, jackknife=True))
+            return 0
         client = Client(os.getenv("MH370_URL", ""), os.getenv("MH370_TOKEN"))
-        if args.command in ("run", "auto"):
+        if args.command in ("run", "auto", "jackknife"):
             budget = Budget(
                 args.seconds, getattr(args, "max_tasks", 1), args.cpu_seconds, args.memory_mib
             )
@@ -155,6 +170,7 @@ def main() -> int:
                 task_id=getattr(args, "id", None),
                 reproduce=getattr(args, "reproduce", None),
                 supersedes=getattr(args, "supersedes", None),
+                include_jackknife=getattr(args, "include_jackknife", False),
             ):
                 count += 1
                 emit(event)

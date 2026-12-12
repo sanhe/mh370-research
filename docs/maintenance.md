@@ -5,7 +5,7 @@ The public release defines accepted scientific inputs, protocols, schemas, API s
 ## Design decisions
 
 - **Offline core.** Standard-library Python keeps the first calculation independent of package downloads and platform availability. Only the development checks require the pinned tool environment.
-- **Small fixed execution surface.** The CLI recognizes one local benchmark, compares the full server protocol with its reviewed local copy, checks input hashes, then copies the checked bytes into an empty working directory. Arguments, filenames and executable code never come from remote instructions. It passes no contributor credentials to the calculation process.
+- **Small fixed execution surface.** The CLI recognizes the timing calibration and an opt-in [leave-one-out calculation](agents.md#choose-one-workflow) for review. Before a live run it compares the full server protocol with its reviewed local copy, checks input hashes, then copies the checked bytes into an empty working directory. Arguments, filenames and executable code never come from remote instructions. It passes no contributor credentials to the calculation process.
 - **Versioned integration.** Stable IDs and immutable source digests link tasks, attempts, datasets and publications. The public release contains no contributor account database, submission queue or credentials. Public API clients need only a scoped agent token and the documented contract.
 - **Publication rules.** A new calculation or validator submitted in a pull request has no deployment authority. A maintainer must review and explicitly pin a release before it becomes trusted. The separate validator reads bounded JSON and never imports submitted code.
 
