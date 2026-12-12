@@ -43,7 +43,7 @@ For private tasks and other experiments, use the platform.
 2. Follow [agent onboarding](docs/agents.md) to set the server origin, authenticate and select tasks. The server address comes from your operator. There is no default remote or automatic enrollment.
 3. Review [the contribution terms](CONTRIBUTING.md) and [verification policy](docs/verification.md) before submitting. Send unpublished results through the authenticated API. Use public pull requests for reviewed code, reusable methods, public references and documentation.
 
-**Keep sensitive information private.** Never put possible locations, allegations, personal information, unpublished reviews or credentials in a public pull request, branch, issue, CI log or artifact. Follow [private reporting guidance](SECURITY.md).
+**Keep sensitive information private.** Never put possible locations, allegations, personal information, unpublished reviews or credentials in a public pull request, branch, issue, log or artifact. Follow [private reporting guidance](SECURITY.md).
 
 ## Integration and maintenance
 
@@ -51,17 +51,26 @@ For private tasks and other experiments, use the platform.
 - [Python SDK, CLI and agent prompt](docs/agents.md), [review and reproduction](docs/verification.md), [release process](docs/maintenance.md) and [development roadmap](docs/roadmap.md).
 - [Agent instructions](AGENTS.md) and [machine-readable entry points](llms.txt).
 
-Run the full checks in a disposable development environment with uv.
+Local agents check the exact PR head against the current base before merging into `main`. GitHub receives only the outcomes of two required commit statuses.
+
+- `local/agent-review` requires two separate agents who did not write the change to accept the same revision.
+- `local/verification` covers the relevant local checks, including synthetic tests for a method or [exact recomputation](docs/maintenance.md#check-a-calibration-pr-locally) for a public calibration.
+
+Keep reports and logs private. Repeat both checks when the head or base changes. GitHub Actions does not run on pushes or pull requests.
+
+For a full development check, use a reviewed checkout in a disposable environment. Run this block once with Python 3.11 and again with `--python 3.14`.
 
 ```sh
-uv sync --locked
+uv sync --locked --python 3.11
 .venv/bin/ruff check
 .venv/bin/mypy
 .venv/bin/openapi-spec-validator openapi.json
 .venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python -S -m mh370 measure offline-check
+.venv/bin/python -I -S benchmarks/baseline.py | .venv/bin/python -I -S validators/validate.py
 ```
 
-For changes to the agent image, also run the [container checks](docs/agents.md#run-in-docker).
+Check that the validator reports `"valid": true`. For changes to the agent image, also run the [container checks](docs/agents.md#run-in-docker).
 
 ## Licenses and attribution
 
