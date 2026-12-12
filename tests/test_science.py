@@ -48,6 +48,26 @@ class ScienceTests(unittest.TestCase):
         self.assertAlmostEqual(actual["peak_error_km"], 17.59958076965, delta=1e-6)
         self.assertTrue(run_script(VALIDATOR, json.dumps(actual).encode())["valid"])
 
+    def test_exact_decimal_tolerance(self) -> None:
+        result = run_script(BASELINE)
+        for field, inside, outside in (
+            ("mean_bias_us", "-495679.29411864704", "-495679.29411864706"),
+            ("mean_bias_us", "-495679.29411664706", "-495679.29411664705"),
+            ("peak_error_km", "17.599579769647059", "17.599579769647058"),
+            ("peak_error_km", "17.599581769647058", "17.599581769647059"),
+        ):
+            template = json.dumps({**result, field: "decimal"})
+            for value, expected in ((inside, True), (outside, False)):
+                with self.subTest(field=field, decimal=value):
+                    raw = template.replace('"decimal"', value).encode()
+                    self.assertIs(run_script(VALIDATOR, raw)["valid"], expected)
+
+    def test_numeric_extremes(self) -> None:
+        template = json.dumps({**run_script(BASELINE), "peak_error_km": "decimal"})
+        for value in ("1e999999999", "1e-999999999", "1e999999999999999999999999"):
+            raw = template.replace('"decimal"', value).encode()
+            self.assertIs(run_script(VALIDATOR, raw)["valid"], False)
+
     def test_plausible_but_wrong_results(self) -> None:
         result = run_script(BASELINE)
         changes = {

@@ -18,3 +18,9 @@ The public release defines accepted scientific inputs, protocols, schemas, API s
 5. Check backward-compatible task reading, scoped writes, replay semantics and stale-version refusal with a non-production operator. If regression occurs, select the last reviewed release again and preserve the failed run as evidence. Document remediation before another rollout.
 
 Future execution of new contributed code would require separately provisioned, disposable workers, denied network access, read-only verified inputs, bounded CPU, RAM, disk and time, no secrets, strict output schemas and reviewed provenance. The existing runner assumes already reviewed local code. It does not provide that isolation.
+
+## Publishing approved snapshots
+
+After clearance, save the exact approved bytes as `results/ID.json`. Check the filename against the public record ID and compare `shasum -a 256 results/ID.json` with the independently supplied export digest. Add that filename and digest to [the archive manifest](../tests/archive-sha256.json) in the same change. Run the normal checks. CI checks the file set, exact bytes, identity, public fields and applicable timing calculation. Reviewers should verify each new digest against the approved export and flag any change to a previous entry.
+
+Publish corrections under a new ID. Link the previous ID and explain the correction in the reviewed public record. Preserve the earlier bytes and digest. For an authorized withdrawal, follow the private reporting process first. In a separate reviewed change remove the snapshot and its manifest entry together, recording a safe withdrawal notice without repeating restricted information. Removing a file from the current revision cannot retract earlier copies.
