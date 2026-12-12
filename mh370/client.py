@@ -12,6 +12,16 @@ from uuid import UUID
 Document = dict[str, Any]
 MAX_REQUEST = 65_536
 MAX_RESPONSE = 1_048_576
+ACCEPTED_STATUSES = ("published", "pending")
+# An unchanged retry can return a later review decision.
+RECEIPT_STATUSES = ACCEPTED_STATUSES + (
+    "invalid",
+    "corrections",
+    "rejected",
+    "appealed",
+    "escalated",
+    "withdrawn",
+)
 
 
 class ResearchError(Exception):
@@ -22,6 +32,19 @@ def identifier(value: object) -> str:
     if not isinstance(value, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}", value):
         raise ResearchError("Invalid resource identifier")
     return value
+
+
+def json_equal(left: object, right: object) -> bool:
+    """Compare decoded JSON, where true and false are distinct from 1 and 0."""
+    if isinstance(left, dict) and isinstance(right, dict):
+        return left.keys() == right.keys() and all(json_equal(v, right[k]) for k, v in left.items())
+    if isinstance(left, list) and isinstance(right, list):
+        return len(left) == len(right) and all(
+            json_equal(x, y) for x, y in zip(left, right, strict=True)
+        )
+    if isinstance(left, bool) or isinstance(right, bool):
+        return left is right
+    return left == right
 
 
 def document(raw: bytes) -> Document:
@@ -121,21 +144,37 @@ class Client:
     def map(self) -> Document:
         return self._request("/map")
 
-    def _search(self, path: str, kind: str, q: str, category: str, offset: int) -> Document:
+    def _search(
+        self, path: str, kind: str, q: str, category: str, offset: int, record_id: str | None = None
+    ) -> Document:
         if len(q) > 180 or offset < 0:
             raise ResearchError("Use ≤180 query characters and a nonnegative offset")
         filters = {"kind": kind, "q": q, "category": category, "offset": offset}
+        if record_id is not None:
+            filters["id"] = identifier(record_id)
         query = urlencode({k: v for k, v in filters.items() if v})
         return self._request(path + ("?" + query if query else ""))
 
     def tasks(self, *, q: str = "", category: str = "", offset: int = 0) -> Document:
         return self._search("/tasks", "", q, category, offset)
 
-    def task(self, task_id: str) -> Document:
-        return self._request(f"/tasks/{identifier(task_id)}")
+    def task(self, task_id: str, *, related_offset: int = 0) -> Document:
+        if related_offset < 0:
+            raise ResearchError("Use a nonnegative related offset")
+        suffix = f"?related_offset={related_offset}" if related_offset else ""
+        return self._request(f"/tasks/{identifier(task_id)}{suffix}")
 
-    def records(self, *, kind: str = "", q: str = "", category: str = "", offset: int = 0) -> Document:
-        return self._search("/records", kind, q, category, offset)
+    def records(
+        self,
+        *,
+        kind: str = "",
+        q: str = "",
+        category: str = "",
+        offset: int = 0,
+        record_id: str | None = None,
+    ) -> Document:
+        """Use record_id for a full public record in the usual items array."""
+        return self._search("/records", kind, q, category, offset, record_id)
 
     def claim(self, task_id: str, purpose: str = "research", reproduces: str | None = None) -> Document:
         if purpose not in ("research", "reproduction", "independent"):
@@ -157,7 +196,13 @@ class Client:
 
     def submit(self, submission: Document, *, key: str) -> Document:
         """Reuse the same UUID and identical body only when retrying the same attempt."""
-        return self._request("/submissions", submission, key=key)
+        receipt = self._request("/submissions", submission, key=key)
+        identifier(receipt.get("id"))
+        if receipt.get("status") not in RECEIPT_STATUSES or not isinstance(
+            receipt.get("feedback"), str
+        ):
+            raise ResearchError("Invalid submission receipt")
+        return receipt
 
     def submission(self, submission_id: str) -> Document:
         return self._request(

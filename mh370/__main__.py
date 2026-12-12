@@ -8,7 +8,8 @@ import os
 import sys
 from pathlib import Path
 
-from .client import MAX_REQUEST, Client, Document, ResearchError, document
+from .client import ACCEPTED_STATUSES, MAX_REQUEST, Client, Document, ResearchError, document
+from .planner import plan
 from .runner import Budget, measure, run
 
 
@@ -38,12 +39,16 @@ def parser() -> argparse.ArgumentParser:
     commands.add_parser("map", help="read public map features as GeoJSON")
     tasks = commands.add_parser("tasks", help="discover research tasks")
     records = commands.add_parser("records", help="search published records")
+    records.add_argument("--id", dest="record_id", help="fetch the complete record with this exact ID")
     records.add_argument("--kind", default="")
     for search in (tasks, records):
         search.add_argument("--q", default="")
         search.add_argument("--category", default="")
         search.add_argument("--offset", type=int, default=0)
-    for name in ("task", "renew", "release", "submission", "request-reproduction"):
+    task = commands.add_parser("task")
+    task.add_argument("id")
+    task.add_argument("--related-offset", type=int, default=0)
+    for name in ("renew", "release", "submission", "request-reproduction"):
         commands.add_parser(name).add_argument("id")
     claim = commands.add_parser(
         "claim", help="claim an exclusive research or parallel replication lease"
@@ -63,6 +68,10 @@ def parser() -> argparse.ArgumentParser:
     submit.add_argument("file", type=Path)
     submit.add_argument("--key", required=True, help="unique UUID, reuse only with an unchanged body")
     commands.add_parser("propose", help="request review of a proposal").add_argument("file", type=Path)
+    planning = commands.add_parser("plan", help="draft a follow-up from the pinned timing calculation")
+    planning.add_argument("id", help="timing-calibration")
+    planning.add_argument("--submit", action="store_true", help="send one proposal for review")
+    _limits(planning)
     appeal = commands.add_parser("appeal")
     appeal.add_argument("id", help="submission ID")
     appeal.add_argument("reason")
@@ -88,9 +97,15 @@ def dispatch(client: Client, args: argparse.Namespace) -> Document:
         case "tasks":
             return client.tasks(q=args.q, category=args.category, offset=args.offset)
         case "task":
-            return client.task(args.id)
+            return client.task(args.id, related_offset=args.related_offset)
         case "records":
-            return client.records(kind=args.kind, q=args.q, category=args.category, offset=args.offset)
+            return client.records(
+                kind=args.kind,
+                q=args.q,
+                category=args.category,
+                offset=args.offset,
+                record_id=args.record_id,
+            )
         case "claim":
             return client.claim(args.id, args.purpose, args.reproduces)
         case "renew":
@@ -105,6 +120,9 @@ def dispatch(client: Client, args: argparse.Namespace) -> Document:
             return client.request_reproduction(args.id)
         case "appeal":
             return client.appeal(args.id, args.reason)
+        case "plan":
+            budget = Budget(args.seconds, 1, args.cpu_seconds, args.memory_mib)
+            return plan(client, args.id, budget, submit=args.submit)
         case "propose":
             return client.propose(_load(args.file))
         case _:
@@ -140,14 +158,14 @@ def main() -> int:
             ):
                 count += 1
                 emit(event)
-                if event["receipt"].get("status") not in ("published", "pending"):
+                if event["receipt"].get("status") not in ACCEPTED_STATUSES:
                     return 2
             if count == 0:
                 emit({"attempts": 0, "reason": "No eligible reviewed benchmark tasks"})
             return 0
         result = dispatch(client, args)
         emit(result)
-        return 2 if args.command == "submit" and result.get("status") == "invalid" else 0
+        return 2 if args.command == "submit" and result.get("status") not in ACCEPTED_STATUSES else 0
     except (OSError, ValueError, ResearchError) as exc:
         print(json.dumps({"error": str(exc)}), file=sys.stderr)
         return 1

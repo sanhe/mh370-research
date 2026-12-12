@@ -8,6 +8,27 @@ permissions:
   contents: read
 
 jobs:
+  calibration-credit:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - name: Verify the public calculation and credit against the base branch
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          LOGIN: ${{ github.event.pull_request.user.login }}
+          USER_ID: ${{ github.event.pull_request.user.id }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$GITHUB_SHA"
+          test "$(git rev-parse "$GITHUB_SHA^1")" = "$BASE"
+          if ! git diff --quiet "$BASE" "$GITHUB_SHA" -- contributions; then
+            python3 -I -S tools/check_calibration_pr.py
+          fi
+
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -37,3 +58,15 @@ jobs:
         run: |
           python -S -m mh370 measure offline-check
           python -I -S benchmarks/baseline.py | python -I -S validators/validate.py | python -c "import json,sys; sys.exit(0 if json.load(sys.stdin)['valid'] else 1)"
+
+  agent-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build and verify the offline agent
+        run: |
+          docker build --network=none -t mh370-agent:test .
+          tests/container.sh mh370-agent:test
