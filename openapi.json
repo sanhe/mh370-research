@@ -133,7 +133,8 @@
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/Task"
-                      }
+                      },
+                      "maxItems": 100
                     },
                     "next_offset": {
                       "type": [
@@ -152,7 +153,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Up to 100 items per page within the 1 MiB response limit. Use next_offset even for a shorter page."
+        "description": "Up to 100 items per page within the 1 MiB response limit. Use next_offset even for a shorter page. Entries over 8 KiB are summarized. Request /tasks/{id} for full details."
       }
     },
     "/tasks/{id}": {
@@ -202,6 +203,15 @@
         "summary": "Search public research memory",
         "parameters": [
           {
+            "name": "id",
+            "in": "query",
+            "description": "Exact public ID. Returns the full matching record in items or an empty array. Other supplied filters and offset still apply.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$"
+            }
+          },
+          {
             "name": "kind",
             "in": "query",
             "schema": {
@@ -247,7 +257,8 @@
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/Record"
-                      }
+                      },
+                      "maxItems": 100
                     },
                     "next_offset": {
                       "type": [
@@ -266,7 +277,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Up to 100 items per page within the 1 MiB response limit. Use next_offset even for a shorter page."
+        "description": "Up to 100 items per page within the 1 MiB response limit. Use next_offset even for a shorter page. Entries over 8 KiB are summarized. Request /records?id={id} for full details."
       }
     },
     "/tasks/{id}/claim": {
@@ -782,7 +793,29 @@
           },
           "requirements": {
             "type": "object"
+          },
+          "summary": {
+            "type": "boolean",
+            "description": "True for a shortened list entry. Use its ID to request full details."
+          },
+          "detail_url": {
+            "$ref": "#/components/schemas/DetailUrl"
           }
+        },
+        "if": {
+          "required": [
+            "summary"
+          ],
+          "properties": {
+            "summary": {
+              "const": true
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "detail_url"
+          ]
         }
       },
       "TaskContext": {
@@ -833,6 +866,57 @@
                     ],
                     "minimum": 0,
                     "description": "Use as related_offset, or stop when null."
+                  },
+                  "related": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "description": "Relationship summaries with outgoing references first. Retrieve complete records separately by ID.",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "kind",
+                        "title",
+                        "subject",
+                        "predicate",
+                        "object",
+                        "detail_url"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$"
+                        },
+                        "kind": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "subject": {
+                          "type": "string",
+                          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$"
+                        },
+                        "predicate": {
+                          "type": "string"
+                        },
+                        "object": {
+                          "type": "string",
+                          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$"
+                        },
+                        "detail_url": {
+                          "$ref": "#/components/schemas/DetailUrl"
+                        }
+                      }
+                    }
+                  },
+                  "previous_related_offset": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "Pass as related_offset on the same task to read the previous page when available."
                   }
                 }
               }
@@ -861,7 +945,29 @@
           },
           "description": {
             "type": "string"
+          },
+          "summary": {
+            "type": "boolean",
+            "description": "True for a shortened list entry. Use its ID to request full details."
+          },
+          "detail_url": {
+            "$ref": "#/components/schemas/DetailUrl"
           }
+        },
+        "if": {
+          "required": [
+            "summary"
+          ],
+          "properties": {
+            "summary": {
+              "const": true
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "detail_url"
+          ]
         }
       },
       "Lease": {
@@ -1384,6 +1490,12 @@
             "type": "string"
           }
         }
+      },
+      "DetailUrl": {
+        "type": "string",
+        "format": "uri-reference",
+        "pattern": "^/api/v1/(tasks/|records\\?id=)[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$",
+        "description": "Relative detail path on the trusted API origin. Use the record ID with the corresponding client method."
       }
     },
     "responses": {

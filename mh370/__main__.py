@@ -39,6 +39,7 @@ def parser() -> argparse.ArgumentParser:
     commands.add_parser("map", help="read public map features as GeoJSON")
     tasks = commands.add_parser("tasks", help="discover research tasks")
     records = commands.add_parser("records", help="search published records")
+    records.add_argument("--id", dest="record_id", help="fetch the complete record with this exact ID")
     records.add_argument("--kind", default="")
     for search in (tasks, records):
         search.add_argument("--q", default="")
@@ -98,7 +99,13 @@ def dispatch(client: Client, args: argparse.Namespace) -> Document:
         case "task":
             return client.task(args.id, related_offset=args.related_offset)
         case "records":
-            return client.records(kind=args.kind, q=args.q, category=args.category, offset=args.offset)
+            return client.records(
+                kind=args.kind,
+                q=args.q,
+                category=args.category,
+                offset=args.offset,
+                record_id=args.record_id,
+            )
         case "claim":
             return client.claim(args.id, args.purpose, args.reproduces)
         case "renew":

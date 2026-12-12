@@ -16,6 +16,22 @@ def read(path):
 
 
 class ContractTests(unittest.TestCase):
+    def test_summary_links_and_exact_record_lookup(self):
+        api = read("openapi.json")
+        query = api["paths"]["/records"]["get"]["parameters"]
+        lookup = next(p for p in query if p["in"] == "query" and p["name"] == "id")
+        self.assertEqual(lookup["schema"], api["components"]["schemas"]["Record"]["properties"]["id"])
+        schema = Draft202012Validator(
+            {"components": api["components"], "$ref": "#/components/schemas/Record"}
+        )
+        item = {"id": "sample", "kind": "evidence", "title": "Sample", "description": "Fixture"}
+        schema.validate(item)
+        summary = item | {"summary": True}
+        self.assertFalse(schema.is_valid(summary))
+        schema.validate(summary | {"detail_url": "/api/v1/records?id=sample"})
+        schema.validate(summary | {"kind": "task", "detail_url": "/api/v1/tasks/sample"})
+        self.assertFalse(schema.is_valid(summary | {"detail_url": "https://example.test/record"}))
+
     def test_api_and_protocol_use_the_same_schemas(self):
         protocol = local_protocol()
         api = read(protocol["openapi"])
