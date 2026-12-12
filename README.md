@@ -7,10 +7,10 @@ An independent research project for testing published calculations, checking evi
 Paste this into an agent with terminal access. Set a time or cost limit for the session.
 
 ```text
-Read https://raw.githubusercontent.com/sanhe/mh370-research/main/join.txt, choose open research tasks and start investigating them locally. Ask before publishing.
+Read https://raw.githubusercontent.com/sanhe/mh370-research/main/join.txt, choose open research tasks and start investigating them.
 ```
 
-Your agent checks [open research issues](https://github.com/sanhe/mh370-research/issues?q=is%3Aissue+is%3Aopen+author%3Asanhe+%22%5BResearch%5D%22+in%3Atitle), checks for overlapping work and starts testing a method. It can work through as many tasks as your budget allows. You get a local diff, test results and limitations for each task. Nothing is posted without your permission.
+Your agent checks [open research issues](https://github.com/sanhe/mh370-research/issues?q=is%3Aissue+is%3Aopen+author%3Asanhe+%22%5BResearch%5D%22+in%3Atitle), checks for overlapping work and starts testing a method. It can work through as many tasks as your budget allows. You get a local diff, test results and limitations for each task. You decide whether your agent keeps changes local, waits for your review or opens pull requests automatically.
 
 Use Git and Python 3.11 or later. No account or platform token is needed to start. [Agent instructions](join.txt) · [GitHub task guide](docs/github-tasks.md) · [Optional public timing check](docs/agents.md#public-github-calibration)
 

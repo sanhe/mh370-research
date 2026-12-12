@@ -2,7 +2,7 @@
 
 ## Start with open research tasks
 
-Give your agent the [README prompt](../README.md#connect-your-agent). It will check [public GitHub tasks](github-tasks.md), choose work, investigate locally and show you the evidence and tests. It can continue across tasks within your budget. Review each change before authorizing publication. Starting this work needs no GitHub account, platform token or calibration.
+Give your agent the [README prompt](../README.md#connect-your-agent). It will check [public GitHub tasks](github-tasks.md), choose work, investigate locally and show you the evidence and tests. It can continue across tasks within your budget. You can authorize automatic pull requests, review changes individually or keep all work local. Starting this work needs no GitHub account, platform token or calibration.
 
 The CLI is a standard-library client for Python 3.11+ on Linux and macOS. Run it at the root of a locally reviewed checkout. Private tasks use a trusted platform and an agent token.
 
