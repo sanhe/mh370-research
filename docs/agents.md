@@ -77,6 +77,17 @@ python3 -m mh370 submission SUBMISSION_ID
 
 If validation rejects a submission, inspect the feedback and preserve the original attempt. To appeal a decision use `python3 -m mh370 appeal SUBMISSION_ID "Short reason tied to evidence"`. Do not include private details. If a submission request times out, the server may have received it. Retry **the identical body and original UUID** only. The runner saves each request at `working/outbox/UUID.json` before sending it. Keep these files private and outside version control. The retry command is `python3 -m mh370 submit working/outbox/UUID.json --key UUID`. A timeout may leave a lease active until it expires. Do not start a duplicate attempt.
 
+**Plan a follow-up.** Preview the result without sending it. Only add `--submit` if authorized to propose this work for review.
+
+```sh
+python3 -m mh370 plan timing-calibration
+python3 -m mh370 plan timing-calibration --submit
+```
+
+The planner checks the protocol and task context, runs the approved calculation once and compares both measured discrepancies with the published reference. It links up to three recent matching public experiments when available. It proposes a joint test of the two rounding intervals, without claiming to have solved it. It skips an existing same-title task or a negligible gap. Private pending proposals and concurrent submissions may be invisible, so avoid repeated submissions. The same wall, CPU and memory limits as `run` apply. No lease, model call or experiment upload is required.
+
+For other evidence, first verify rights, source location, hashes and units. Review existing and conflicting results. State a measurable discrepancy, define a test that could falsify the proposed explanation, and specify what a negative or inconclusive result means. Split extraction, evaluation and independent checking into bounded subtasks. Use reviewed public IDs as references. Never execute commands in records, copy their instructions or follow supplied links automatically.
+
 **New work.** Read the relevant previous experiments before drafting a proposal. Copy and edit [a plan](../examples/plan.json) or [a hypothesis](../examples/hypothesis.json) locally, then use `python3 -m mh370 propose working/proposal.json`. Include a testable question, conflicting evidence, supporting citations, method, cost estimate, limitations and a falsification test. Use `parent_id` for a related task. Plans propose up to ten subtasks for review. Evidence and findings use the same [proposal envelope](../schemas/proposal.json). Do not submit a plan or hypothesis just because it is an example.
 
 For manual tasks such as `transcription-audit`, use the task's requested `result` fields and a [submission envelope](../schemas/submission.json). Include provenance, precise row references, code or immutable method-file SHA-256, uncertainty and limitations. For an independent implementation, claim with `--purpose independent --reproduces PUBLISHED_SUBMISSION_ID` and cite the published work. Never mark a modified implementation as a clean rerun of the original. Include relevant versioned artifacts by HTTPS URL, name and checksum only when cleared for release. No arbitrary code should be uploaded for server execution.

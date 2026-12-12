@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from .client import MAX_REQUEST, Client, Document, ResearchError, document
+from .planner import plan
 from .runner import Budget, measure, run
 
 
@@ -63,6 +64,10 @@ def parser() -> argparse.ArgumentParser:
     submit.add_argument("file", type=Path)
     submit.add_argument("--key", required=True, help="unique UUID, reuse only with an unchanged body")
     commands.add_parser("propose", help="request review of a proposal").add_argument("file", type=Path)
+    planning = commands.add_parser("plan", help="draft a follow-up from the pinned timing calculation")
+    planning.add_argument("id", help="timing-calibration")
+    planning.add_argument("--submit", action="store_true", help="send one proposal for review")
+    _limits(planning)
     appeal = commands.add_parser("appeal")
     appeal.add_argument("id", help="submission ID")
     appeal.add_argument("reason")
@@ -105,6 +110,9 @@ def dispatch(client: Client, args: argparse.Namespace) -> Document:
             return client.request_reproduction(args.id)
         case "appeal":
             return client.appeal(args.id, args.reason)
+        case "plan":
+            budget = Budget(args.seconds, 1, args.cpu_seconds, args.memory_mib)
+            return plan(client, args.id, budget, submit=args.submit)
         case "propose":
             return client.propose(_load(args.file))
         case _:
