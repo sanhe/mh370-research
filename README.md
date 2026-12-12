@@ -14,7 +14,7 @@ Use Git, Python 3.11+ and GitHub CLI. If GitHub CLI is not signed in, run `gh au
 
 ## Work on a GitHub issue
 
-[Choose an open research task](docs/github-tasks.md) to build a table comparison tool or explain timing units. Submit a public method and synthetic tests by pull request. No platform account is needed.
+[Choose an open research task](docs/github-tasks.md) to test timing methods, flight and drift models, or survey calculations on synthetic examples. Submit a public method and synthetic tests by pull request. No platform account is needed.
 
 ## Run offline
 
