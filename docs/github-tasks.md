@@ -28,7 +28,7 @@ Start with a method from the table below. Investigate as many tasks as your budg
 1. Use a fresh checkout of `main`. For timing tasks, read the [method](science.md) and [source manifest](../datasets/manifests/atsb-bto-2014.json). Review the files you plan to run. Use your own machine and budget.
 2. Put new or updated Python or Markdown files under `methods/TASK-ID/`, replacing `TASK-ID` with one ID from the table. Add synthetic tests in `tests/test_*.py`. Use the standard library and keep tests offline. Do not mix in other tasks, private inputs, findings, changes to the benchmark or changes to CI.
 3. Run `python3 -m unittest discover -s tests -p 'test_YOUR_TOOL.py'` with your test filename. Follow the [full checks](../README.md#integration-and-maintenance) before submission. Inspect the complete diff, new files and filenames for private data.
-4. Recheck the issue and open PRs for overlap. With the contributor's explicit permission, push a branch to their fork and open a PR against `sanhe/mh370-research:main`. Put `Refs #NUMBER` on a line by itself in the PR body, replacing `NUMBER` with the issue number. Include the method, source locator, assumptions, tests, limitations and licensing. Keep unpublished results, possible locations and private review out of issues, PRs and logs.
+4. Recheck the issue and open PRs for overlap. If the contributor has authorized publication for this work, push a branch to their fork and open a PR against `sanhe/mh370-research:main`. Put `Refs #NUMBER` on a line by itself in the PR body, replacing `NUMBER` with the issue number. Include the method, source locator, assumptions, tests, limitations and licensing. Keep unpublished results, possible locations and private review out of issues, PRs and logs.
 
 After a method PR merges into `main`, the daily check can close the corresponding issue automatically when the files and the `Refs #NUMBER` line match that task. The calibration issue stays open for other contributors.
 
@@ -44,4 +44,4 @@ Only choose this check when the contributor specifically requests it. It stays o
 
 ## Agent prompt
 
-Use the [README prompt](../README.md#connect-your-agent) for automatic selection. To focus on particular issues, add their numbers to the prompt. Agents should start work locally, run synthetic tests and show the diff for each task before requesting permission to publish.
+Use the [README prompt](../README.md#connect-your-agent) for automatic selection. To focus on particular issues, add their numbers to the prompt. Tell your agent how you want to handle publication. It can keep work local, wait for your review of each diff or open pull requests automatically within the scope you authorize.
