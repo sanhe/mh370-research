@@ -1,4 +1,4 @@
-FROM python:3.14-slim-bookworm@sha256:b295aff0442bf828c71e01c8e6f4eab2076635fd84acc31099132efda6baffb7 AS base
+FROM python:3.15-slim-bookworm@sha256:703fe652e2a2e47adbeaad9e7513221004a80f013c7c2e01a5ddccf2854c43cc AS base
 WORKDIR /research
 RUN install -d -m 0700 -o 10001 -g 10001 /research/working
 USER 10001:10001
