@@ -8,6 +8,7 @@ import unittest
 from jsonschema import Draft202012Validator
 
 from mh370.runner import BENCHMARK, FILES, ROOT, local_protocol
+from validators.validate import check
 
 
 def read(path):
@@ -69,6 +70,25 @@ class ContractTests(unittest.TestCase):
         for value in ([], [""], ["a"] * 11):
             plan["details"]["subtasks"] = value
             self.assertFalse(validator.is_valid(plan))
+
+    def test_integer_fields_follow_json_schema(self):
+        validator = Draft202012Validator(read("schemas/submission.json"))
+        for convert, accepted in (
+            (int, True),
+            (float, True),
+            (lambda x: x + 0.1, False),
+            (bool, False),
+        ):
+            for field in ("sample_count", "bias_us"):
+                data = read("examples/submission.json")
+                result = data["result"]
+                if field == "sample_count":
+                    result[field] = convert(result[field])
+                else:
+                    result[field] = list(map(convert, result[field]))
+                with self.subTest(field=field, convert=convert):
+                    self.assertEqual(validator.is_valid(data), accepted)
+                    self.assertEqual(check(result) is None, accepted)
 
     def test_invalid_submissions(self):
         schema = Draft202012Validator(read("schemas/submission.json"))
