@@ -52,6 +52,32 @@ class ClientTests(unittest.TestCase):
         self.assertIsNone(call.kwargs["body"])
         self.connection.close.assert_called_once()
 
+    def test_exact_record_lookup_and_related_pages(self):
+        for value in ("", "a/b", "one&offset=2"):
+            with self.subTest(value=value), self.assertRaises(ResearchError):
+                self.client.records(record_id=value)
+        self.connection.request.assert_not_called()
+        page = {"items": [{"id": "sample-1", "details": {"note": "x" * 8300}}], "next_offset": None}
+        self.response.read.return_value = json.dumps(page).encode()
+        self.assertEqual(self.client.records(record_id="sample-1"), page)
+        self.assertEqual(self.connection.request.call_args.args, ("GET", "/api/v1/records?id=sample-1"))
+        for args, path in (
+            (["records", "--id", "sample-1"], "/api/v1/records?id=sample-1"),
+            (["records", "--kind", "task", "--offset", "6"], "/api/v1/records?kind=task&offset=6"),
+            (["task", "sample", "--related-offset", "20"], "/api/v1/tasks/sample?related_offset=20"),
+        ):
+            with (
+                self.subTest(args=args),
+                patch("sys.argv", ["mh370", *args]),
+                patch("mh370.__main__.Client", return_value=self.client),
+                patch("sys.stdout", new_callable=io.StringIO) as out,
+            ):
+                self.assertEqual(main(), 0)
+                self.assertEqual(json.loads(out.getvalue()), page)
+                call = self.connection.request.call_args
+                self.assertEqual(call.args, ("GET", path))
+                self.assertNotIn("Authorization", call.kwargs["headers"])
+
     def test_claim_and_retry(self):
         self.response.status = 201
         self.client.claim("task", "reproduction", "other")

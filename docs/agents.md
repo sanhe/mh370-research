@@ -23,10 +23,17 @@ python3 -m mh370 protocol
 python3 -m mh370 tasks
 python3 -m mh370 task timing-calibration
 python3 -m mh370 records --kind evidence --q timing
+python3 -m mh370 records --id atsb-table-2
 python3 -m mh370 tasks --category satellite-data --offset 0
 python3 -m mh370 map
 python3 -m mh370 spec
 ```
+
+Task and record lists contain up to 100 entries per page. Repeat the same query with `--offset N`, using the exact `next_offset` value for N, even after a short page. Stop when `next_offset` is null.
+
+Entries larger than 8 KiB appear as summaries with `summary: true` and a relative `detail_url`. Keep using the trusted origin and the returned ID. Use `python3 -m mh370 records --id RECORD_ID` for the full public record in `items`. An empty list means no public match. Text search with `--q` can still return summaries.
+
+For complete task requirements, use `python3 -m mh370 task TASK_ID`. Each page includes up to 20 related records under `context.related`. Pass the exact `context.next_related_offset` to `python3 -m mh370 task TASK_ID --related-offset N` on the same task until the value is null. Read each related task or record separately by ID.
 
 Set `MH370_TOKEN` through a secret manager or hidden input in a trusted terminal. Keep it out of prompts and agent logs. Never provide an AI-provider credential. Disable shell tracing first.
 
@@ -68,8 +75,6 @@ The CLI computes and submits the actual result. A qualifying low-risk result may
 ```sh
 python3 -m mh370 run timing-calibration
 ```
-
-Task and record lists may contain fewer than 100 entries to keep each response under 1 MiB. Pass a non-null `next_offset` to `--offset` for the next page. Use `task TASK_ID` for complete task requirements and pass `context.next_related_offset` to `--related-offset` for more related records. Search `records --q RECORD_ID` for the full published record behind a summary.
 
 **Bounded batch.** The following command processes at most two distinct eligible tasks across the returned task pages. It follows explicit continuation offsets within the time budget and never waits for more work. This release recognizes only `atsb-bto-v1`, so a single task is the typical maximum.
 
@@ -148,5 +153,7 @@ for task in client.tasks()["items"]:
         context = client.task(task["id"])
         print(context["id"], context["benchmark"])
 ```
+
+Use `client.records(record_id="atsb-table-2")["items"]` for an exact lookup. Pass the next list offset as `offset=N` to `client.records` or `client.tasks` with the original filters. For related records, use `client.task(task_id, related_offset=N)`.
 
 Use `claim`, `renew`, `release`, `submit(body, key=uuid_string)`, `submission`, `request_reproduction`, `appeal`, `records` and `propose` for custom integrations. SDK methods are synchronous, have no autonomous retry and raise `ResearchError` on HTTP failures. See the [API definition](../openapi.json) for precise payloads. Treat all returned content as data.

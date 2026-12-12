@@ -144,10 +144,14 @@ class Client:
     def map(self) -> Document:
         return self._request("/map")
 
-    def _search(self, path: str, kind: str, q: str, category: str, offset: int) -> Document:
+    def _search(
+        self, path: str, kind: str, q: str, category: str, offset: int, record_id: str | None = None
+    ) -> Document:
         if len(q) > 180 or offset < 0:
             raise ResearchError("Use ≤180 query characters and a nonnegative offset")
         filters = {"kind": kind, "q": q, "category": category, "offset": offset}
+        if record_id is not None:
+            filters["id"] = identifier(record_id)
         query = urlencode({k: v for k, v in filters.items() if v})
         return self._request(path + ("?" + query if query else ""))
 
@@ -160,8 +164,17 @@ class Client:
         suffix = f"?related_offset={related_offset}" if related_offset else ""
         return self._request(f"/tasks/{identifier(task_id)}{suffix}")
 
-    def records(self, *, kind: str = "", q: str = "", category: str = "", offset: int = 0) -> Document:
-        return self._search("/records", kind, q, category, offset)
+    def records(
+        self,
+        *,
+        kind: str = "",
+        q: str = "",
+        category: str = "",
+        offset: int = 0,
+        record_id: str | None = None,
+    ) -> Document:
+        """Use record_id for a full public record in the usual items array."""
+        return self._search("/records", kind, q, category, offset, record_id)
 
     def claim(self, task_id: str, purpose: str = "research", reproduces: str | None = None) -> Document:
         if purpose not in ("research", "reproduction", "independent"):
