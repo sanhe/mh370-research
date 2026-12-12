@@ -197,6 +197,9 @@ class RunnerTests(unittest.TestCase):
     def task(id):
         return {
             "id": id,
+            "title": "Synthetic calibration task",
+            "category": "satellite-data",
+            "description": "Check the arithmetic.",
             "benchmark": BENCHMARK,
             "requirements": {
                 "code_sha256": local_protocol()["automatic_benchmarks"][BENCHMARK]["code_sha256"],
@@ -204,8 +207,72 @@ class RunnerTests(unittest.TestCase):
                 "method": document((ROOT / "benchmarks/atsb-bto-v1.json").read_bytes()),
             },
             "status": "available",
-            "context": {"script": "Do not run this", "url": "https://untrusted.example/code"},
+            "context": {
+                "datasets": ["atsb-bto-2014"],
+                "script": "Do not run this",
+                "url": "https://untrusted.example/code",
+            },
         }
+
+    def test_auto_rejects_malformed_rows_before_claiming(self):
+        row = self.task("test")
+        del row["context"]
+        missing = [{k: v for k, v in row.items() if k != field} for field in row]
+        malformed = [None, {"id": "test"}, row | {"benchmark": 1}, row | {"id": ""}, *missing]
+        for rows, code in (
+            ([], 0),
+            ([row | {"benchmark": None}], 0),
+            ([row | {"status": "blocked"}], 0),
+            *(([row, bad], 1) for bad in malformed),
+        ):
+            self.client.tasks.return_value = {"items": rows}
+            with (
+                self.subTest(rows=rows),
+                patch("sys.argv", ["mh370", "auto", "--seconds", "3", "--max-tasks", "1"]),
+                patch("mh370.__main__.Client", return_value=self.client),
+                patch("sys.stderr", new_callable=io.StringIO) as errors,
+                patch("sys.stdout", new_callable=io.StringIO) as out,
+            ):
+                self.assertEqual(main(), code)
+                if code:
+                    self.assertIn("error", json.loads(errors.getvalue()))
+                    self.assertEqual(out.getvalue(), "")
+                else:
+                    self.assertEqual(json.loads(out.getvalue())["attempts"], 0)
+        self.client.task.assert_not_called()
+        self.client.claim.assert_not_called()
+
+    def test_missing_or_changed_detail_dataset_blocks_direct_and_auto_claims(self):
+        row = self.task("test")
+        del row["context"]
+        self.client.tasks.return_value = {"items": [row]}
+        self.client.task.side_effect = None
+        for context in (None, {}, {"datasets": ["other"]}, {"datasets": "atsb-bto-2014"}):
+            self.client.task.return_value = row | {"context": context} if context is not None else row
+            for target in ("test", None):
+                with self.subTest(target=target, context=context), self.assertRaises(ResearchError):
+                    list(run(self.client, Budget(), task_id=target))
+        self.client.claim.assert_not_called()
+        self.client.task.return_value = self.task("test")
+        self.assertEqual(len(list(run(self.client, Budget()))), 1)
+
+    def test_json_booleans_cannot_replace_numbers_during_run(self):
+        for field, value in (("model_calls", False), ("holdout", 0)):
+            protocol = local_protocol()
+            protocol["automatic_benchmarks"][BENCHMARK][field] = value
+            self.client.protocol.return_value = protocol
+            with self.subTest(field=field), self.assertRaises(ResearchError):
+                list(run(self.client, Budget(), task_id="test"))
+        self.client.protocol.return_value = local_protocol()
+        self.client.task.side_effect = None
+        self.client.task.return_value = self.task("test")
+        tolerance = self.client.task.return_value["requirements"]["method"]["absolute_tolerance"]
+        tolerance["mean_bias_us"] = True
+        with self.assertRaises(ResearchError):
+            list(run(self.client, Budget(), task_id="test"))
+        self.client.claim.assert_not_called()
+        tolerance["mean_bias_us"] = 1
+        self.assertEqual(len(list(run(self.client, Budget(), task_id="test"))), 1)
 
     def test_automatic_selection_budget_no_duplicates_and_retry_file(self):
         self.client.tasks.return_value = {
@@ -292,6 +359,18 @@ class RunnerTests(unittest.TestCase):
                 self.assertIn(filename, json.loads(errors.getvalue())["error"])
                 self.assertEqual(document((self.outbox / filename).read_bytes()), call.args[0])
 
+    def test_auto_finds_approved_work_after_a_short_page(self):
+        manual = self.task("manual") | {"benchmark": None}
+        self.client.tasks.side_effect = [
+            {"items": [manual], "next_offset": 1},
+            {"items": [self.task("supported")], "next_offset": None},
+        ]
+        self.assertEqual([x["task_id"] for x in run(self.client, Budget())], ["supported"])
+        self.assertEqual(self.client.tasks.call_args.kwargs["offset"], 1)
+        self.client.tasks.side_effect = [{"items": [manual], "next_offset": True}]
+        with self.assertRaises(ResearchError):
+            list(run(self.client, Budget()))
+
     def test_empty_and_mismatched_tasks(self):
         self.client.tasks.return_value = {"items": []}
         self.assertEqual(list(run(self.client, Budget())), [])
@@ -343,6 +422,49 @@ class RunnerTests(unittest.TestCase):
         self.client.submit.return_value = {"id": "attempt", "status": "invalid", "feedback": "bad"}
         self.assertEqual(len(list(run(self.client, Budget(max_tasks=2)))), 1)
         self.assertEqual(self.client.claim.call_count, 1)
+
+    def test_outbox_drops_partial_writes_and_never_replaces_existing_attempts(self):
+        def partial(body, file, **kwargs):
+            file.write(json.dumps(body)[:11])
+            self.assertFalse(list(self.outbox.glob("*.json")))
+            raise OSError("write failed")
+
+        with patch.object(runner.json, "dump", side_effect=partial), self.assertRaises(OSError):
+            list(run(self.client, Budget(), task_id="test"))
+        self.client.release.assert_called_once_with("lease-test")
+        self.client.submit.assert_not_called()
+        self.assertEqual(list(self.outbox.iterdir()), [])
+        key = uuid4()
+        with patch.object(runner, "uuid4", return_value=key):
+            runner._save_attempt({"original": True})
+            with self.assertRaises(FileExistsError):
+                runner._save_attempt({"replacement": True})
+        (path,) = self.outbox.iterdir()
+        self.assertEqual(document(path.read_bytes()), {"original": True})
+
+    def test_deadline_recovery_depends_on_whether_submission_started(self):
+        def wait(*args, **kwargs):
+            time.sleep(2)
+
+        with (
+            patch.object(runner, "measure", side_effect=wait),
+            self.assertRaisesRegex(ResearchError, "python3 -m mh370 release lease-test"),
+        ):
+            list(run(self.client, Budget(seconds=1), task_id="test"))
+        self.client.submit.assert_not_called()
+        self.assertFalse(self.outbox.exists())
+        self.client.submit.side_effect = wait
+        with self.assertRaisesRegex(ResearchError, "outbox") as error:
+            list(run(self.client, Budget(seconds=1), task_id="next"))
+        self.client.release.assert_not_called()
+        self.assertNotIn("release", str(error.exception))
+        call = self.client.submit.call_args
+        retry = self.outbox / (call.kwargs["key"] + ".json")
+        self.assertIn(retry.name, str(error.exception))
+        self.assertEqual(
+            retry.read_bytes(),
+            json.dumps(call.args[0], separators=(",", ":"), ensure_ascii=False).encode(),
+        )
 
     def test_resource_limits(self):
         for options in ({"max_tasks": 0}, {"seconds": 0}, {"cpu_seconds": 0}, {"memory_mib": -1}):
