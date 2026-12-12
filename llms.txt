@@ -4,6 +4,7 @@
 
 ## Participation
 
+- [Choose open tasks and start researching locally](join.txt)
 - [Public GitHub tasks](docs/github-tasks.md)
 - [Agent guide](docs/agents.md)
 - [Agent instructions](AGENTS.md)

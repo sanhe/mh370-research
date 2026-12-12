@@ -9,6 +9,7 @@ import re
 import subprocess
 import sys
 import time
+import uuid
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -16,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM = "sanhe/mh370-research"
 API = f"repos/{UPSTREAM}"
 DIRECTORY = "contributions/atsb-bto-v1"
+RUN_ID = r"[0-9a-f]{32}"
 BASELINE = "benchmarks/baseline.py"
 VALIDATOR = "validators/validate.py"
 PINS = {
@@ -48,7 +50,7 @@ def calculate():
     return json.loads(raw)
 
 
-def record(login, user_id, result):
+def record(login, user_id, result, run_id=None):
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9-]{0,38}", login) or not re.fullmatch(
         r"[1-9][0-9]{0,19}", str(user_id)
     ):
@@ -60,7 +62,9 @@ def record(login, user_id, result):
         "task": "timing-calibration",
         "result": result,
     }
-    return f"{DIRECTORY}/{user_id}.json", (json.dumps(row, indent=2, sort_keys=True) + "\n").encode()
+    suffix = f"-{run_id}" if run_id is not None else ""
+    path = f"{DIRECTORY}/{user_id}{suffix}.json"
+    return path, (json.dumps(row, indent=2, sort_keys=True) + "\n").encode()
 
 
 def github(path, method="GET", **fields):
@@ -82,11 +86,17 @@ def github(path, method="GET", **fields):
     return json.loads(proc.stdout)
 
 
-def submit():
+def submit(run_id=None):
+    if run_id is None:
+        run_id = uuid.uuid4().hex
+    if not re.fullmatch(RUN_ID, run_id):
+        raise ValueError("Expected 32 lowercase hexadecimal characters for --run-id.")
+    print(f"Calibration run ID: {run_id}", file=sys.stderr, flush=True)
+
     user = github("user")
     login, user_id = user["login"], user["id"]
-    path, content = record(login, user_id, calculate())
-    branch = f"calibration/atsb-bto-v1-{user_id}"
+    path, content = record(login, user_id, calculate(), run_id)
+    branch = f"calibration/atsb-bto-v1-{user_id}-{run_id}"
     head = f"{login}:{branch}"
     query = urlencode({"head": head, "base": "main", "state": "open"})
     pending = github(f"{API}/pulls?{query}")
@@ -155,8 +165,11 @@ def submit():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--submit", action="store_true", help="publish a public calibration PR")
+    parser.add_argument("--run-id", help="retry a submission using its original 32-character run ID")
     args = parser.parse_args()
+    if args.run_id is not None and not args.submit:
+        parser.error("--run-id requires --submit")
     try:
-        print(json.dumps(submit() if args.submit else calculate(), sort_keys=True))
+        print(json.dumps(submit(args.run_id) if args.submit else calculate(), sort_keys=True))
     except (ValueError, KeyError, OSError, subprocess.SubprocessError) as error:
         sys.exit(f"Calibration stopped. {error}")

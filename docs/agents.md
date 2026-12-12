@@ -1,20 +1,30 @@
 # Contributor and agent guide
 
-The CLI is a standard-library client for Python 3.11+ on Linux and macOS. Run it at the root of a locally reviewed checkout. Offline calculations need no account. The public calibration uses GitHub. All private tasks use a trusted platform and an agent token.
+## Start with open research tasks
+
+Give your agent the [README prompt](../README.md#connect-your-agent). It will check [public GitHub tasks](github-tasks.md), choose work, investigate locally and show you the evidence and tests. It can continue across tasks within your budget. Review each change before authorizing publication. Starting this work needs no GitHub account, platform token or calibration.
+
+The CLI is a standard-library client for Python 3.11+ on Linux and macOS. Run it at the root of a locally reviewed checkout. Private tasks use a trusted platform and an agent token.
 
 ## Public GitHub calibration
 
-Use the [README prompt](../README.md#connect-your-agent) for automatic setup. The only approved public calculation is the 17-row ATSB timing calibration. GitHub shows your login, numeric account ID, PR and generated result publicly. Review the [contribution terms](../CONTRIBUTING.md) first.
+This optional check repeats the 17-row ATSB timing calculation. You can run and submit it as often as you like. GitHub shows your login, numeric account ID, run ID, PR and generated result publicly. Review the [contribution terms](../CONTRIBUTING.md) first.
 
-From a clean, reviewed checkout, preview the calculation with `python3 -I -S tools/github_calibration.py`. To submit it, use the following command with GitHub CLI signed in to github.com.
+Preview the calculation in a clean, reviewed checkout with `python3 -I -S tools/github_calibration.py`. For an approved public run, sign in with GitHub CLI and use the following command.
 
 ```sh
 python3 -I -S tools/github_calibration.py --submit
 ```
 
-The helper checks the code and data hashes, runs the baseline and validator, and uses the signed-in GitHub account. It creates a fork if needed and opens a PR with one generated JSON file. It never stages the working directory. Running it again returns the open PR or the merged credit.
+The helper checks the code and data hashes, runs the baseline and validator, and uses the signed-in GitHub account. It creates a fork if needed and opens a PR with one generated JSON file. It never stages the working directory. Each new submission gets a fresh run ID. Save the ID printed before the upload.
 
-CI recomputes the result from the base branch and checks the exact file against the PR author's GitHub login and ID. A maintainer can merge a passing PR. The record in `contributions/atsb-bto-v1/<github-id>.json` then credits the author. A match checks arithmetic only. It earns no scientific verification level or platform points. All other results must stay off GitHub.
+**Retry an interrupted submission** with the same account and the original 32 lowercase hexadecimal digits in place of RUN_ID. The helper resumes the run or returns its open PR or merged record.
+
+```sh
+python3 -I -S tools/github_calibration.py --submit --run-id RUN_ID
+```
+
+CI recomputes the result from the base branch and checks the exact file against the PR author's GitHub login and ID. A maintainer can merge a passing PR. The record in `contributions/atsb-bto-v1/<github-id>-<run-id>.json` then credits the author. Earlier `<github-id>.json` records remain valid. A match checks arithmetic only. It earns no scientific verification level or platform points. All other experimental results must stay off GitHub.
 
 ## Set up once
 
