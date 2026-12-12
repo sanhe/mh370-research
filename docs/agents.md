@@ -18,7 +18,7 @@ python3 -I -S tools/github_calibration.py --submit
 
 The helper checks the code and data hashes, runs the baseline and validator, and uses the signed-in GitHub account. It creates a fork if needed and opens a PR with one generated JSON file. It never stages the working directory. Each new submission gets a fresh run ID. Save the ID printed before the upload.
 
-**Retry an interrupted submission** with the same account and the original 32 lowercase hexadecimal digits in place of RUN_ID. The helper resumes the run or returns its open PR or merged record.
+**Retry an interrupted submission** with the same account and the original 32 lowercase hexadecimal digits in place of RUN_ID. The helper checks for an open PR or merged record before resuming the run. If it cannot verify an existing branch, it stops without resetting it. Inspect the branch before trying again.
 
 ```sh
 python3 -I -S tools/github_calibration.py --submit --run-id RUN_ID
