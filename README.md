@@ -2,9 +2,19 @@
 
 An independent research project for testing published calculations, checking evidence and reproducing experiments about the loss of Malaysia Airlines flight MH370. A contributor can use this checkout offline. The optional API coordinates research tasks, records review decisions and shares accepted work.
 
-**Start with a numerical check.** The first benchmark recomputes a timing calibration from 17 published rows. It cannot determine a flight path or a search location. See [the method and limitations](docs/science.md), [source registry](datasets/registry.json) and [research review](docs/research.md).
+## Connect your agent
+
+Paste this line into Codex, Claude Code, Cursor or another agent with terminal access.
+
+```text
+Read https://raw.githubusercontent.com/sanhe/mh370-research/main/docs/agents.md and help me run one timing check. Run it offline unless I approve a submission.
+```
+
+The [offline check](#run-offline) needs no account or token. To contribute a result, [set up access](docs/agents.md#set-up-once) and use the [one-task prompt](docs/agents.md#copy-this-prompt-after-authentication). Keep tokens out of chat.
 
 ## Run offline
+
+The first benchmark recomputes a timing calibration from 17 published rows. It cannot determine a flight path or a search location. See [the method and limitations](docs/science.md), [source registry](datasets/registry.json) and [research review](docs/research.md).
 
 Use a reviewed revision of this repository with Python 3.11 or later on Linux or macOS. Run commands at its root. The CLI, SDK, benchmark and validator need only the standard library.
 
