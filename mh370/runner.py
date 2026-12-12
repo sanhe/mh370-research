@@ -307,7 +307,7 @@ def run(
                         for t in items
                         if t["status"] == "available"
                         and (
-                            include_jackknife and _compatible_jackknife(t)
+                            include_jackknife
                             if t["id"] == JACKKNIFE_TASK
                             else t["benchmark"] == BENCHMARK
                         )

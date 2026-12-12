@@ -134,6 +134,18 @@ class JackknifeTests(unittest.TestCase):
                 list(run(self.client, Budget(), task_id=JACKKNIFE_TASK, **options))
         self.client.claim.assert_called_once()
 
+    def test_summary_needs_detail_validation_before_claim(self):
+        summary = {**task(), "summary": True, "requirements": {}}
+        self.client.tasks.return_value = {"items": [summary]}
+        self.client.task.return_value = summary
+        with self.assertRaisesRegex(ResearchError, "approved"):
+            list(run(self.client, Budget(), include_jackknife=True))
+        self.client.claim.assert_not_called()
+        self.client.task.return_value = task()
+        events = list(run(self.client, Budget(), include_jackknife=True))
+        self.assertEqual([event["task_id"] for event in events], [JACKKNIFE_TASK])
+        self.client.claim.assert_called_once_with(JACKKNIFE_TASK, "research", None)
+
     def test_unexpected_publication_stops_batch(self):
         baseline = {**task(), "id": "timing-calibration", "benchmark": runner.BENCHMARK}
         self.client.tasks.return_value = {"items": [task(), baseline]}
