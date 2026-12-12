@@ -8,7 +8,7 @@ import os
 import sys
 from pathlib import Path
 
-from .client import MAX_REQUEST, Client, Document, ResearchError, document
+from .client import ACCEPTED_STATUSES, MAX_REQUEST, Client, Document, ResearchError, document
 from .planner import plan
 from .runner import Budget, measure, run
 
@@ -148,14 +148,14 @@ def main() -> int:
             ):
                 count += 1
                 emit(event)
-                if event["receipt"].get("status") not in ("published", "pending"):
+                if event["receipt"].get("status") not in ACCEPTED_STATUSES:
                     return 2
             if count == 0:
                 emit({"attempts": 0, "reason": "No eligible reviewed benchmark tasks"})
             return 0
         result = dispatch(client, args)
         emit(result)
-        return 2 if args.command == "submit" and result.get("status") == "invalid" else 0
+        return 2 if args.command == "submit" and result.get("status") not in ACCEPTED_STATUSES else 0
     except (OSError, ValueError, ResearchError) as exc:
         print(json.dumps({"error": str(exc)}), file=sys.stderr)
         return 1

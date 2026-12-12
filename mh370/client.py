@@ -12,6 +12,16 @@ from uuid import UUID
 Document = dict[str, Any]
 MAX_REQUEST = 65_536
 MAX_RESPONSE = 1_048_576
+ACCEPTED_STATUSES = ("published", "pending")
+# An unchanged retry can return a later review decision.
+RECEIPT_STATUSES = ACCEPTED_STATUSES + (
+    "invalid",
+    "corrections",
+    "rejected",
+    "appealed",
+    "escalated",
+    "withdrawn",
+)
 
 
 class ResearchError(Exception):
@@ -157,7 +167,13 @@ class Client:
 
     def submit(self, submission: Document, *, key: str) -> Document:
         """Reuse the same UUID and identical body only when retrying the same attempt."""
-        return self._request("/submissions", submission, key=key)
+        receipt = self._request("/submissions", submission, key=key)
+        identifier(receipt.get("id"))
+        if receipt.get("status") not in RECEIPT_STATUSES or not isinstance(
+            receipt.get("feedback"), str
+        ):
+            raise ResearchError("Invalid submission receipt")
+        return receipt
 
     def submission(self, submission_id: str) -> Document:
         return self._request(

@@ -1,5 +1,6 @@
 """No external services. Exercise real measurements and HTTP framing separately."""
 
+import io
 import json
 import subprocess
 import sys
@@ -11,6 +12,7 @@ from unittest.mock import Mock, patch
 from uuid import UUID, uuid4
 
 from mh370 import Client, ResearchError, runner
+from mh370.__main__ import main
 from mh370.client import MAX_REQUEST, MAX_RESPONSE, document
 from mh370.runner import BENCHMARK, ROOT, Budget, local_protocol, measure, run
 
@@ -59,6 +61,7 @@ class ClientTests(unittest.TestCase):
             json.loads(call.kwargs["body"]), {"purpose": "reproduction", "reproduces": "other"}
         )
         self.assertEqual(call.kwargs["headers"]["Authorization"], "Bearer test-token")
+        self.response.read.return_value = b'{"id":"attempt","status":"pending","feedback":"ok"}'
         key = str(uuid4())
         self.client.submit({"lease_id": "test"}, key=key)
         self.client.submit({"lease_id": "test"}, key=key)
@@ -66,6 +69,42 @@ class ClientTests(unittest.TestCase):
             self.connection.request.call_args_list[-1], self.connection.request.call_args_list[-2]
         )
         self.assertEqual(self.connection.request.call_args.kwargs["headers"]["Idempotency-Key"], key)
+
+    def test_manual_submit_requires_a_complete_receipt(self):
+        self.response.status = 201
+        valid = {"id": "sample", "status": "published", "feedback": "ok"}
+        argv = ["mh370", "submit", str(ROOT / "examples/submission.json"), "--key", str(uuid4())]
+        for body, expected in (
+            ({}, 1),
+            ({"status": "published"}, 1),
+            ({**valid, "id": "../sample"}, 1),
+            ({**valid, "id": 1}, 1),
+            ({**valid, "feedback": False}, 1),
+            ({**valid, "status": []}, 1),
+            ({**valid, "status": "unexpected"}, 1),
+            ({**valid, "status": "invalid"}, 2),
+            ({**valid, "status": "corrections"}, 2),
+            ({**valid, "status": "rejected"}, 2),
+            ({**valid, "status": "appealed"}, 2),
+            ({**valid, "status": "escalated"}, 2),
+            ({**valid, "status": "withdrawn"}, 2),
+            ({**valid, "status": "pending"}, 0),
+            (valid, 0),
+        ):
+            self.response.read.return_value = json.dumps(body).encode()
+            with (
+                self.subTest(body=body),
+                patch("sys.argv", argv),
+                patch("mh370.__main__.Client", return_value=self.client),
+                patch("sys.stderr", new_callable=io.StringIO) as errors,
+                patch("sys.stdout", new_callable=io.StringIO) as output,
+            ):
+                self.assertEqual(main(), expected)
+                if expected == 1:
+                    self.assertIn("error", json.loads(errors.getvalue()))
+                    self.assertEqual(output.getvalue(), "")
+                else:
+                    self.assertEqual(json.loads(output.getvalue()), body)
 
     def test_sdk_path_mapping(self):
         for method, args, suffix in (
@@ -142,8 +181,17 @@ class RunnerTests(unittest.TestCase):
         self.client = Mock(spec=Client)
         self.client.protocol.return_value = local_protocol()
         self.client.task.side_effect = lambda id: self.task(id)
-        self.client.claim.side_effect = lambda id, *args: {"task_id": id, "id": "lease-" + id}
+        self.client.claim.side_effect = self.lease
         self.client.submit.return_value = {"id": "attempt", "status": "published", "feedback": "ok"}
+
+    @staticmethod
+    def lease(id, purpose, reproduces=None):
+        return {
+            "task_id": id,
+            "id": "lease-" + id,
+            "purpose": purpose,
+            "expires_at": "2999-01-01 01:00:00.123456+01",
+        }
 
     @staticmethod
     def task(id):
@@ -191,6 +239,58 @@ class RunnerTests(unittest.TestCase):
         list(run(self.client, Budget(), task_id="test", reproduce="prior", supersedes="rejected"))
         self.client.claim.assert_called_once_with("test", "reproduction", "prior")
         self.assertEqual(self.client.submit.call_args.args[0]["supersedes"], "rejected")
+
+    def test_invalid_leases_stop_before_computation(self):
+        self.client.claim.side_effect = None
+        lease = self.lease("test", "reproduction")
+        for change in (
+            {"purpose": "research"},
+            {"purpose": None},
+            {"expires_at": "2000-01-01T00:00:00Z"},
+            {"expires_at": "2999-01-01T00:00:00"},
+            {"expires_at": "bad date"},
+            {"expires_at": 123},
+            {"expires_at": None},
+        ):
+            self.client.claim.return_value = {
+                k: v for k, v in (lease | change).items() if v is not None
+            }
+            with (
+                self.subTest(change=change),
+                patch.object(runner, "measure", return_value={}) as compute,
+                self.assertRaises(ResearchError),
+            ):
+                list(run(self.client, Budget(), task_id="test", reproduce="prior"))
+            compute.assert_not_called()
+            self.client.submit.assert_not_called()
+            self.assertFalse(self.outbox.exists())
+            if change.get("purpose") == "research":
+                self.client.release.assert_called_once_with("lease-test")
+            self.client.release.reset_mock()
+
+    def test_incomplete_receipt_stops_run_and_batch_with_exact_retry(self):
+        self.client.tasks.return_value = {"items": [self.task("a"), self.task("b")]}
+        transport = Client("https://research.example", "test-token")
+        self.client.submit.side_effect = transport.submit
+        for args in (["run", "a"], ["auto", "--max-tasks", "2", "--seconds", "60"]):
+            self.client.reset_mock()
+            with (
+                self.subTest(args=args),
+                patch("sys.argv", ["mh370", *args]),
+                patch("mh370.__main__.Client", return_value=self.client),
+                patch.object(transport, "_request", return_value={"status": "published"}),
+                patch("sys.stderr", new_callable=io.StringIO) as errors,
+                patch("sys.stdout", new_callable=io.StringIO) as output,
+            ):
+                self.assertEqual(main(), 1)
+                self.assertEqual(output.getvalue(), "")
+                self.client.claim.assert_called_once()
+                self.client.submit.assert_called_once()
+                self.client.release.assert_not_called()
+                call = self.client.submit.call_args
+                filename = call.kwargs["key"] + ".json"
+                self.assertIn(filename, json.loads(errors.getvalue())["error"])
+                self.assertEqual(document((self.outbox / filename).read_bytes()), call.args[0])
 
     def test_empty_and_mismatched_tasks(self):
         self.client.tasks.return_value = {"items": []}
@@ -240,7 +340,7 @@ class RunnerTests(unittest.TestCase):
 
     def test_invalid_stops_the_loop(self):
         self.client.tasks.return_value = {"items": [self.task("a"), self.task("b")]}
-        self.client.submit.return_value = {"status": "invalid"}
+        self.client.submit.return_value = {"id": "attempt", "status": "invalid", "feedback": "bad"}
         self.assertEqual(len(list(run(self.client, Budget(max_tasks=2)))), 1)
         self.assertEqual(self.client.claim.call_count, 1)
 

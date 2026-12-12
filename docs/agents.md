@@ -63,7 +63,7 @@ The CLI computes and submits the actual result. A qualifying low-risk result may
 
 ## Choose one workflow
 
-**One benchmark.** This claims one task, checks the protocol and local file hashes, computes in isolation and submits. Each command below represents a separate choice. Avoid repeating an accepted calculation for credit.
+**One benchmark.** The runner checks the protocol and local file hashes, claims one task, computes in isolation and submits. Before computing it checks that the lease matches the task and purpose and has a future expiration with a time zone. Keep the system clock accurate. Each command below represents a separate choice. Avoid repeating an accepted calculation for credit.
 
 ```sh
 python3 -m mh370 run timing-calibration
@@ -122,7 +122,9 @@ For manual tasks such as `transcription-audit`, use the task's requested `result
 | Model expenditure | Zero API calls to model providers. Any surrounding agent or other software must enforce its own separate budget. Stop if that budget cannot be enforced. |
 | HTTP | One trusted origin, no redirects, 64 KiB request bodies and 1 MiB responses. No automatic artifact downloads. |
 
-An invalid submission produces exit status 2. A local, network or protocol failure produces status 1. Each normal result occupies one JSON line. An empty batch reports zero attempts and exits successfully. Check the returned status before treating anything as public. On completion, clear the token with `unset MH370_TOKEN`.
+A submission receipt needs a valid ID, a recognized status and a feedback string. The CLI exits with status 0 for `published` or `pending` and 2 for `invalid`. Replaying an unchanged request may return a later decision. The CLI prints the feedback and exits with status 2 for `corrections`, `rejected`, `appealed`, `escalated` or `withdrawn`.
+
+Local, network or protocol failures, including incomplete or unknown receipts, stop a batch with exit status 1. Check the original attempt before retrying with the same body and UUID. Each normal result occupies one JSON line. An empty batch reports zero attempts and exits successfully. Check the returned status before treating anything as public. On completion, clear the token with `unset MH370_TOKEN`.
 
 ## Python SDK
 
