@@ -134,6 +134,14 @@
                       "items": {
                         "$ref": "#/components/schemas/Task"
                       }
+                    },
+                    "next_offset": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "description": "Pass this value as offset to read the next page. Null means the end."
                     }
                   }
                 }
@@ -143,7 +151,8 @@
           "default": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Up to 100 items per page within the 1 MiB response limit. Use next_offset even for a shorter page."
       }
     },
     "/tasks/{id}": {
@@ -159,6 +168,15 @@
               "type": "string",
               "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$"
             }
+          },
+          {
+            "name": "related_offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Continue reading relationship summaries using context.next_related_offset."
           }
         ],
         "responses": {
@@ -230,6 +248,14 @@
                       "items": {
                         "$ref": "#/components/schemas/Record"
                       }
+                    },
+                    "next_offset": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "description": "Pass this value as offset to read the next page. Null means the end."
                     }
                   }
                 }
@@ -239,7 +265,8 @@
           "default": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Up to 100 items per page within the 1 MiB response limit. Use next_offset even for a shorter page."
       }
     },
     "/tasks/{id}/claim": {
@@ -770,7 +797,44 @@
             ],
             "properties": {
               "context": {
-                "type": "object"
+                "type": "object",
+                "required": [
+                  "datasets"
+                ],
+                "properties": {
+                  "datasets": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$"
+                    }
+                  },
+                  "previous_experiments": {
+                    "type": "array",
+                    "description": "Recent public experiments. Omission means no history supplied.",
+                    "default": [],
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "id"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$"
+                        }
+                      }
+                    }
+                  },
+                  "next_related_offset": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "Use as related_offset, or stop when null."
+                  }
+                }
               }
             }
           }
@@ -881,7 +945,7 @@
       },
       "Proposal": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "title": "Research proposal v1",
+        "title": "Research proposal v2 for the v1 API",
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -921,121 +985,216 @@
             "maxLength": 80
           },
           "details": {
-            "type": "object"
-          }
-        },
-        "if": {
-          "properties": {
-            "kind": {
-              "const": "plan"
-            }
-          }
-        },
-        "then": {
-          "properties": {
-            "details": {
-              "required": [
-                "method",
-                "subtasks"
-              ],
-              "properties": {
-                "method": {
+            "type": "object",
+            "propertyNames": {
+              "not": {
+                "enum": [
+                  "relationships",
+                  "archive",
+                  "archive_sha256",
+                  "verification",
+                  "implementation",
+                  "benchmark"
+                ]
+              }
+            },
+            "properties": {
+              "dependencies": {
+                "type": "array",
+                "items": {
                   "type": "string",
-                  "minLength": 1
-                },
-                "datasets": {
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "minLength": 1
-                  }
-                },
-                "subtasks": {
-                  "type": "array",
-                  "minItems": 1,
-                  "maxItems": 10,
-                  "items": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 180
-                  }
+                  "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$"
                 }
               }
             }
           }
         },
-        "else": {
-          "if": {
-            "properties": {
-              "kind": {
-                "const": "hypothesis"
+        "description": "Use this revision for new proposals. Archived v1 proposals retain their original format.",
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "task",
+                    "plan"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "details": {
+                  "required": [
+                    "method",
+                    "datasets"
+                  ],
+                  "properties": {
+                    "method": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "datasets": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$"
+                      }
+                    }
+                  }
+                }
               }
             }
           },
-          "then": {
-            "properties": {
-              "details": {
-                "required": [
-                  "supporting_evidence",
-                  "contradictory_evidence",
-                  "assumptions",
-                  "predictions",
-                  "falsification",
-                  "uncertainties"
-                ],
-                "properties": {
-                  "supporting_evidence": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "minLength": 1
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "plan"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "details": {
+                  "required": [
+                    "subtasks"
+                  ],
+                  "properties": {
+                    "subtasks": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 10,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 180
+                      }
                     }
-                  },
-                  "contradictory_evidence": {
-                    "type": "array",
-                    "items": {
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "evidence",
+                    "finding"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "details": {
+                  "required": [
+                    "source",
+                    "locator",
+                    "license",
+                    "limitations"
+                  ],
+                  "properties": {
+                    "source": {
                       "type": "string",
-                      "minLength": 1
+                      "pattern": "\\S"
+                    },
+                    "locator": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "license": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "limitations": {
+                      "type": "string",
+                      "pattern": "\\S"
                     }
-                  },
-                  "assumptions": {
-                    "type": "array",
-                    "items": {
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "hypothesis"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "details": {
+                  "required": [
+                    "supporting_evidence",
+                    "contradictory_evidence",
+                    "assumptions",
+                    "predictions",
+                    "falsification",
+                    "uncertainties"
+                  ],
+                  "properties": {
+                    "supporting_evidence": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "contradictory_evidence": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "assumptions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "predictions": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "falsification": {
                       "type": "string",
                       "minLength": 1
-                    }
-                  },
-                  "predictions": {
-                    "type": "array",
-                    "minItems": 1,
-                    "items": {
-                      "type": "string",
-                      "minLength": 1
-                    }
-                  },
-                  "falsification": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "uncertainties": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "minLength": 1
-                    }
-                  },
-                  "experiments": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "minLength": 1
+                    },
+                    "uncertainties": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "experiments": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
                     }
                   }
                 }
               }
             }
           }
-        }
+        ]
       },
       "Submission": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",

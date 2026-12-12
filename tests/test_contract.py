@@ -111,3 +111,23 @@ class ContractTests(unittest.TestCase):
             )
         )
         self.assertFalse(schema.is_valid({**data, "notes": "a" * 4001}))
+
+    def test_review_prerequisites(self):
+        validator = Draft202012Validator(read("schemas/proposal.json"))
+        example = read("examples/plan.json")
+        evidence = dict(source="A", locator="p. 7", license="CC BY", limitations="Rounded")
+        for kind, details in (
+            ("plan", example["details"]),
+            ("task", dict(method="Check", datasets=[])),
+            ("evidence", evidence),
+            ("finding", evidence),
+        ):
+            body = {**example, "kind": kind, "details": details}
+            validator.validate(body)
+            for key in details:
+                incomplete = copy.deepcopy(body)
+                del incomplete["details"][key]
+                self.assertFalse(validator.is_valid(incomplete), (kind, key))
+        for key, invalid in (("relationships", "text"), ("method", " "), ("dependencies", [1])):
+            details = {**example["details"], key: invalid}
+            self.assertFalse(validator.is_valid({**example, "details": details}))
