@@ -1,0 +1,32 @@
+[project]
+name = "open-search-mh370"
+version = "1.0.0"
+description = "Open Search MH370 contributor CLI, SDK and reproducibility tools"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+readme = "README.md"
+dependencies = []
+
+# The reviewed checkout includes the benchmark, manifests and validator alongside the CLI.
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "jsonschema>=4.24,<5",
+    "openapi-spec-validator>=0.7,<1",
+    "ruff>=0.12,<1",
+    "mypy>=1.15,<2",
+]
+
+[tool.ruff]
+line-length = 104
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["mh370"]

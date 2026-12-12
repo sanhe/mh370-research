@@ -1,0 +1,15 @@
+{
+  "kind": "hypothesis",
+  "title": "Rounding may account for the difference in reported peak path error",
+  "category": "satellite-data",
+  "description": "Test whether uncertainty in the printed delays can account for the discrepancy. This is a proposed numerical check, not a flight-path inference.",
+  "details": {
+    "supporting_evidence": ["atsb-bto-2014"],
+    "contradictory_evidence": [],
+    "assumptions": ["The printed delays are rounded to the nearest microsecond."],
+    "predictions": ["The reported peak lies within the interval allowed by rounding."],
+    "falsification": "Bound the peak over every delay interval. Reject if the published rounded peak interval is disjoint.",
+    "uncertainties": ["The original delay precision and rounding rule need confirmation."],
+    "experiments": []
+  }
+}

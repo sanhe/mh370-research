@@ -1,0 +1,31 @@
+{
+  "id": "atsb-map-context",
+  "version": "1.0.0",
+  "title": "Historical geographic context for the ATSB reports",
+  "organization": "Australian Transport Safety Bureau and Joint Investigation Team",
+  "source": "https://www.atsb.gov.au/sites/default/files/investigation-reports/ae-2014-054_mh370_-_definition_of_underwater_search_areas_18aug2014.pdf",
+  "source_title": "MH370 – Definition of Underwater Search Areas",
+  "source_version": "AE-2014-054, updated 18 August 2014",
+  "source_locator": "Appendix G, Tables 1 and 5, calibration terminals and 17:07 UTC position",
+  "additional_source": "https://www.atsb.gov.au/sites/default/files/investigation-reports/operational-search-for-mh370_final_3oct2017.pdf",
+  "additional_locator": "The Operational Search for MH370, 3 October 2017, Appendix B. Joint Investigation Team paper, issue 2, 26 April 2014. Table before Figure 10 and U1 to U8 before Figure 13. Analysis as of 2 April 2014.",
+  "retrieved": "2026-12-12",
+  "access": "Use the bundled GeoJSON or consult source URLs on individual features.",
+  "path": "datasets/map.geojson",
+  "format": "application/geo+json",
+  "size_bytes": 7699,
+  "sha256": "efcf71c2664ea7df3fc783dd8c5ec17972c7d0931a39b1e69088828094b158be",
+  "geographic_coverage": "Malaysia, Perth and a historical planning area in the Indian Ocean",
+  "crs": "OGC:CRS84 for display, longitude then latitude, decimal degrees. Source geodetic datum not independently verified.",
+  "license": "Per-feature, see license and license_scope in map.geojson",
+  "attribution": "Source: Australian Transport Safety Bureau. © Commonwealth of Australia 2014 and 2017. Historical planning facts credited to the Joint Investigation Team.",
+  "redistribution": "ATSB original material is under CC BY 3.0 Australia with exceptions for third-party material, logos and coat of arms. CC BY 4.0 applies only to original annotations and geometry encoding of the historical proposal and scenarios. No third-party tables or images are included or relicensed.",
+  "changes": "Reordered coordinates for GeoJSON. Converted DMS to decimal degrees, rounding to five decimal places. Joined U1, U3, U5, U7, U8, U6, U4, U2, U1 using straight segments. Wrote contextual annotations.",
+  "limitations": [
+    "The 2 April proposal is a historical plan, superseded by subsequent analysis. It does not show searched area.",
+    "The three scenario crossings depend on assumed speeds. None is a sighting, impact position or current search recommendation.",
+    "Decimal places encode a drawing, not an estimate of positional accuracy."
+  ],
+  "availability": "Bundled",
+  "verification_status": "Published coordinates transcribed and hash checked. Independent review pending."
+}

@@ -1,0 +1,93 @@
+"""Contract, schema, attribution and provenance checks on the public release."""
+
+import copy
+import hashlib
+import json
+import unittest
+
+from jsonschema import Draft202012Validator
+
+from mh370.runner import BENCHMARK, FILES, ROOT, local_protocol
+
+
+def read(path):
+    return json.loads((ROOT / path).read_text())
+
+
+class ContractTests(unittest.TestCase):
+    def test_api_and_protocol_use_the_same_schemas(self):
+        protocol = local_protocol()
+        api = read(protocol["openapi"])
+        self.assertEqual(api["info"]["version"], protocol["version"])
+        self.assertEqual(api["servers"][0]["url"], protocol["api"])
+        for name, path in protocol["schemas"].items():
+            schema = read(path)
+            Draft202012Validator.check_schema(schema)
+            self.assertEqual(schema, api["components"]["schemas"][name.title()])
+        for path in api["paths"].values():
+            if "post" in path:
+                operation = path["post"]
+                self.assertEqual(operation["security"], [{"agent": []}])
+                self.assertIn(operation["x-required-scope"], protocol["authentication"]["scopes"])
+                schema = operation["requestBody"]["content"]["application/json"]
+                if "example" in schema:
+                    name = schema["schema"]["$ref"].split("/")[-1]
+                    Draft202012Validator(api["components"]["schemas"][name]).validate(schema["example"])
+
+    def test_frozen_code_dataset_and_licenses(self):
+        benchmark = local_protocol()["automatic_benchmarks"][BENCHMARK]
+        for key, path in FILES.items():
+            raw = (ROOT / path).read_bytes()
+            self.assertEqual(benchmark[key], hashlib.sha256(raw).hexdigest())
+        spec = read(benchmark["definition"])
+        self.assertEqual(spec["benchmark_id"], BENCHMARK)
+        self.assertEqual(spec["dataset_id"], benchmark["dataset_id"])
+        self.assertIn("Apache License", (ROOT / "LICENSE").read_text())
+        self.assertIn("CC BY 4.0", (ROOT / "CONTRIBUTING.md").read_text())
+        manifest = read("datasets/manifests/" + spec["dataset_id"] + ".json")
+        self.assertEqual(manifest["sha256"], benchmark["dataset_sha256"])
+        self.assertTrue(spec["reference"].startswith(manifest["source"] + "#"))
+        self.assertEqual(manifest["size_bytes"], (ROOT / manifest["path"]).stat().st_size)
+        self.assertTrue(manifest["source"].startswith("https://"))
+        for key in (
+            "source_locator",
+            "retrieved",
+            "license",
+            "license_url",
+            "attribution",
+            "redistribution",
+            "limitations",
+            "changes",
+        ):
+            self.assertTrue(manifest[key])
+
+    def test_examples_are_valid_and_invalid_plans_fail(self):
+        validator = Draft202012Validator(read("schemas/proposal.json"))
+        for name in ("plan", "hypothesis"):
+            validator.validate(read(f"examples/{name}.json"))
+        plan = read("examples/plan.json")
+        for value in ([], [""], ["a"] * 11):
+            plan["details"]["subtasks"] = value
+            self.assertFalse(validator.is_valid(plan))
+
+    def test_invalid_submissions(self):
+        schema = Draft202012Validator(read("schemas/submission.json"))
+        data = read("examples/submission.json")
+        schema.validate(data)
+        for field, value in (
+            ("bias_us", [0]),
+            ("sample_count", 16),
+            ("dataset_sha256", "0" * 64),
+            ("peak_error_km", -1),
+            ("extra", "bad"),
+        ):
+            broken = copy.deepcopy(data)
+            broken["result"][field] = value
+            self.assertFalse(schema.is_valid(broken), field)
+        self.assertFalse(schema.is_valid({**data, "script": "bad"}))
+        self.assertFalse(
+            schema.is_valid(
+                {**data, "artifacts": [{"url": "file:///x", "sha256": "0" * 64, "name": "x"}]}
+            )
+        )
+        self.assertFalse(schema.is_valid({**data, "notes": "a" * 4001}))

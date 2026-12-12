@@ -1,0 +1,15 @@
+{
+  "kind": "plan",
+  "title": "Check the ATSB timing table transcription",
+  "category": "satellite-data",
+  "description": "Evaluate transcription and rounding separately before testing a flight model.",
+  "details": {
+    "datasets": ["atsb-bto-2014"],
+    "method": "Read all rows in printed order, compare individual values and log any difference with its source locator.",
+    "subtasks": [
+      "Independently transcribe the published UTC, BTO and delay columns in Appendix G, Table 2",
+      "Check identical timestamps against the row order and report mismatches",
+      "Determine how displayed precision influences the peak error estimate"
+    ]
+  }
+}

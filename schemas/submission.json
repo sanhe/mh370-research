@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Research submission v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["lease_id", "result", "environment", "code_sha256"],
+  "properties": {
+    "lease_id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$"},
+    "supersedes": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$"},
+    "code_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["python", "platform", "clean"],
+      "properties": {
+        "python": {"type": "string", "minLength": 1, "maxLength": 64},
+        "platform": {"type": "string", "minLength": 1, "maxLength": 64},
+        "clean": {"type": "boolean", "description": "Contributor attestation of a clean execution environment"}
+      }
+    },
+    "result": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Use the task-specific shape. The pinned benchmark requires exactly six result fields. Other tasks require human review.",
+      "if": {"required": ["benchmark_id"], "properties": {"benchmark_id": {"const": "atsb-bto-v1"}}},
+      "then": {
+        "additionalProperties": false,
+        "required": ["benchmark_id", "dataset_sha256", "sample_count", "bias_us", "mean_bias_us", "peak_error_km"],
+        "properties": {
+          "benchmark_id": {"const": "atsb-bto-v1"},
+          "dataset_sha256": {"const": "f850dd940334d913205d10c123288e5e1d86ae012c7c28906c3c27226f705062"},
+          "sample_count": {"const": 17},
+          "bias_us": {"type": "array", "minItems": 17, "maxItems": 17, "items": {"type": "integer"}},
+          "mean_bias_us": {"type": "number"},
+          "peak_error_km": {"type": "number", "minimum": 0}
+        }
+      }
+    },
+    "notes": {"type": "string", "maxLength": 4000},
+    "outcome": {"enum": ["positive", "negative", "inconclusive"]},
+    "artifacts": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "sha256", "url"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "url": {"type": "string", "format": "uri", "pattern": "^https://[^\\s]+$"}
+        }
+      }
+    }
+  }
+}

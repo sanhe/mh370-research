@@ -1,0 +1,192 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "atsb-2014-klia",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.7,
+          2.7
+        ]
+      },
+      "properties": {
+        "name": "Kuala Lumpur International Airport",
+        "kind": "estimate",
+        "role": "Aircraft terminal during pre-takeoff calibration",
+        "source": "Source: Australian Transport Safety Bureau, AE-2014-054, Appendix G, Table 1",
+        "source_url": "https://www.atsb.gov.au/sites/default/files/investigation-reports/ae-2014-054_mh370_-_definition_of_underwater_search_areas_18aug2014.pdf#page=59",
+        "version": "2014-08-18",
+        "uncertainty": "Coordinates reported to 0.1° for calibration. No precise gate position or crash location is implied.",
+        "license": "https://creativecommons.org/licenses/by/3.0/au/"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "atsb-2014-perth",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.9,
+          -31.8
+        ]
+      },
+      "properties": {
+        "name": "Perth ground earth station",
+        "kind": "estimate",
+        "role": "Ground terminal during pre-takeoff calibration",
+        "source": "Source: Australian Transport Safety Bureau, AE-2014-054, Appendix G, Table 1",
+        "source_url": "https://www.atsb.gov.au/sites/default/files/investigation-reports/ae-2014-054_mh370_-_definition_of_underwater_search_areas_18aug2014.pdf#page=59",
+        "version": "2014-08-18",
+        "uncertainty": "Coordinates reported to 0.1° for calibration. This point identifies communications infrastructure only.",
+        "license": "https://creativecommons.org/licenses/by/3.0/au/"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "jit-2014-planning",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              104.28468,
+              -20.26742
+            ],
+            [
+              103.48713,
+              -21.93079
+            ],
+            [
+              102.49064,
+              -23.70519
+            ],
+            [
+              101.2145,
+              -25.8324
+            ],
+            [
+              101.77279,
+              -26.16652
+            ],
+            [
+              103.10756,
+              -24.09215
+            ],
+            [
+              104.143,
+              -22.2393
+            ],
+            [
+              105.02056,
+              -20.48617
+            ],
+            [
+              104.28468,
+              -20.26742
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "April 2014 search proposal",
+        "kind": "estimate",
+        "role": "Historical Seventh Arc planning boundary",
+        "source": "Source: Australian Transport Safety Bureau, The Operational Search for MH370 (2017), Appendix B, Joint Investigation Team, points U1–U8",
+        "source_url": "https://www.atsb.gov.au/sites/default/files/investigation-reports/operational-search-for-mh370_final_3oct2017.pdf#page=194",
+        "version": "2014-04-02",
+        "uncertainty": "Superseded planning estimate. Straight lines connect eight published boundary points. Actual sonar coverage and impact location cannot be inferred.",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "license_scope": "Original project annotations and geometry encoding only. Underlying report and Joint Investigation Team paper retain their own terms."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "atsb-2014-1707",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          102.79,
+          5.27
+        ]
+      },
+      "properties": {
+        "name": "Aircraft position at 17:07 UTC",
+        "kind": "observation",
+        "role": "Known early-flight position on 7 March 2014 UTC",
+        "source": "Source: Australian Transport Safety Bureau, AE-2014-054, Appendix G, Table 5",
+        "source_url": "https://www.atsb.gov.au/sites/default/files/investigation-reports/ae-2014-054_mh370_-_definition_of_underwater_search_areas_18aug2014.pdf#page=63",
+        "version": "2014-08-18",
+        "uncertainty": "Reported to 0.01° and one minute in the published frequency example. This point predates loss of contact.",
+        "license": "https://creativecommons.org/licenses/by/3.0/au/"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "jit-2014-375kt",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          104.2,
+          -20.6
+        ]
+      },
+      "properties": {
+        "name": "Historical 375-knot scenario",
+        "kind": "hypothesis",
+        "role": "Hypothetical Seventh Arc crossing",
+        "source": "Source: Australian Transport Safety Bureau, The Operational Search for MH370 (2017), Appendix B, Joint Investigation Team, table before Figure 10",
+        "source_url": "https://www.atsb.gov.au/sites/default/files/investigation-reports/operational-search-for-mh370_final_3oct2017.pdf#page=190",
+        "version": "2014-04-02",
+        "uncertainty": "Superseded early model conditional on assumed speed. Rounded to 0.1°. No observed aircraft position or impact location is implied.",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "license_scope": "Original project annotations and geometry encoding only. Underlying report and Joint Investigation Team paper retain their own terms."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "jit-2014-400kt",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          102.8,
+          -23.4
+        ]
+      },
+      "properties": {
+        "name": "Historical 400-knot scenario",
+        "kind": "hypothesis",
+        "role": "Hypothetical Seventh Arc crossing",
+        "source": "Source: Australian Transport Safety Bureau, The Operational Search for MH370 (2017), Appendix B, Joint Investigation Team, table before Figure 10",
+        "source_url": "https://www.atsb.gov.au/sites/default/files/investigation-reports/operational-search-for-mh370_final_3oct2017.pdf#page=190",
+        "version": "2014-04-02",
+        "uncertainty": "Superseded early model conditional on assumed speed. Rounded to 0.1°. No observed aircraft position or impact location is implied.",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "license_scope": "Original project annotations and geometry encoding only. Underlying report and Joint Investigation Team paper retain their own terms."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "jit-2014-425kt",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.2,
+          -25.9
+        ]
+      },
+      "properties": {
+        "name": "Historical 425-knot scenario",
+        "kind": "hypothesis",
+        "role": "Hypothetical Seventh Arc crossing",
+        "source": "Source: Australian Transport Safety Bureau, The Operational Search for MH370 (2017), Appendix B, Joint Investigation Team, table before Figure 10",
+        "source_url": "https://www.atsb.gov.au/sites/default/files/investigation-reports/operational-search-for-mh370_final_3oct2017.pdf#page=190",
+        "version": "2014-04-02",
+        "uncertainty": "Superseded early model conditional on assumed speed. Rounded to 0.1°. No observed aircraft position or impact location is implied.",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "license_scope": "Original project annotations and geometry encoding only. Underlying report and Joint Investigation Team paper retain their own terms."
+      }
+    }
+  ]
+}

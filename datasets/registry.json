@@ -1,0 +1,44 @@
+{
+  "version": "1.0.0",
+  "checked": "2026-12-12",
+  "bundled": {
+    "atsb-bto-2014": "datasets/manifests/atsb-bto-2014.json",
+    "atsb-map-context": "datasets/manifests/atsb-map-context.json"
+  },
+  "leads": {
+    "csiro-drift-22476": {
+      "version": "v1",
+      "organization": "CSIRO, David Griffin",
+      "source": "https://data.csiro.au/collection/csiro:22476",
+      "metadata": "https://researchdata.edu.au/mh370-drift-modelling/4138073",
+      "access": "Inspect the collection's Data tab. Select a bounded subset and confirm terms for each file before ingestion.",
+      "geographic_coverage": [30, -50, 120, 5],
+      "crs": "WGS84",
+      "format": null,
+      "size_bytes": null,
+      "sha256": null,
+      "license": "CC-BY-4.0",
+      "redistribution": "Collection metadata reports CC BY 4.0, © CSIRO 2017. Check selected files and attribute before use.",
+      "availability": "Catalogue lists open access. File inventory not verified.",
+      "verification_status": "metadata-only",
+      "limitations": ["Model trajectories, unsuitable as independent observations of the same model."]
+    },
+    "ga-mh370-phase2": {
+      "version": "2018 release",
+      "organization": "Geoscience Australia, catalogue from Australian Ocean Data Network",
+      "source": "https://www.ga.gov.au/scientific-topics/marine-and-coastal/showcase/mh370-data-release",
+      "metadata": "https://researchdata.edu.au/the-search-flight-processed-data/4062902",
+      "access": "Find the Phase Two survey via the Marine Data Discovery Portal. Verify per-tile metadata before requesting a small extract.",
+      "geographic_coverage": [80, -40, 100, -25],
+      "crs": null,
+      "format": "Mixed raw and processed sonar products. Per-tile encoding unverified.",
+      "size_bytes": null,
+      "sha256": null,
+      "license": null,
+      "redistribution": "Pending review. Catalogue rights field unspecified despite reference to a Creative Commons notice.",
+      "availability": "Public release documented. No tiles copied.",
+      "verification_status": "metadata-only",
+      "limitations": ["Catalogue bounding box is not a sonar footprint.", "Different sensors, resolutions, nadir gaps and acoustic shadows require local quality assessment."]
+    }
+  }
+}
