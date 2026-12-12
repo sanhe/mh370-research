@@ -1,4 +1,4 @@
-"""One reviewed, deterministic benchmark. Remote strings never become executable input."""
+"""Pinned local calculations. Remote strings never become executable input."""
 
 from __future__ import annotations
 
@@ -33,17 +33,30 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTBOX = ROOT / "working" / "outbox"
 BENCHMARK = "atsb-bto-v1"
 FILES = {"code_sha256": "benchmarks/baseline.py", "dataset_sha256": "datasets/atsb-bto-2014.csv"}
+JACKKNIFE_TASK = "timing-jackknife"
+JACKKNIFE_FILES = {**FILES, "code_sha256": "benchmarks/jackknife.py"}
+# This optional adapter submits for review outside the v1 automatic release list.
+JACKKNIFE_REQUIREMENTS: Document = {
+    "adapter": "atsb-bto-jackknife-v1",
+    "code_sha256": "1bbcd14b176d4b2f5484085e4ed7112012a8898eee115908c435fe161ab7e900",
+    "dataset_sha256": "f850dd940334d913205d10c123288e5e1d86ae012c7c28906c3c27226f705062",
+    "datasets": ["atsb-bto-2014"],
+    "method": (
+        "Omit one row at a time in printed order. Recompute mean bias in microseconds on "
+        "the other 16 messages, keeping repeated timestamps distinct."
+    ),
+}
 
 # No shell, user site, installed third-party packages, network requests or provider credentials.
 # Only this constant bootstrap and the reviewed code/data pair are executed.
 _BOOTSTRAP = """
 import resource, runpy, sys
-cpu, mib = map(int, sys.argv[1:])
+cpu, mib = map(int, sys.argv[1:3])
 resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu))
 resource.setrlimit(resource.RLIMIT_FSIZE, (65536, 65536))
 if mib:
     resource.setrlimit(resource.RLIMIT_AS, (mib * 1048576, mib * 1048576))
-runpy.run_path("benchmarks/baseline.py", run_name="__main__")
+runpy.run_path(sys.argv[3], run_name="__main__")
 """
 
 
@@ -89,21 +102,24 @@ def local_protocol() -> Document:
     return document((ROOT / "protocols/v1.json").read_bytes())
 
 
-def _checked_inputs() -> dict[str, bytes]:
-    pins = local_protocol()["automatic_benchmarks"][BENCHMARK]
+def _checked_inputs(*, jackknife: bool = False) -> dict[str, bytes]:
+    pins = JACKKNIFE_REQUIREMENTS if jackknife else local_protocol()["automatic_benchmarks"][BENCHMARK]
     inputs = {}
-    for key, path in FILES.items():
+    for key, path in (JACKKNIFE_FILES if jackknife else FILES).items():
         data = (ROOT / path).read_bytes()
         if hashlib.sha256(data).hexdigest() != pins[key]:
-            raise ResearchError(f"{path} differs from the reviewed local protocol")
+            raise ResearchError(f"{path} differs from the reviewed local hash")
         inputs[path] = data
     return inputs
 
 
-def measure(lease_id: str, budget: Budget, supersedes: str | None = None) -> Document:
+def measure(
+    lease_id: str, budget: Budget, supersedes: str | None = None, *, jackknife: bool = False
+) -> Document:
     """Construct a complete submission. The lease ID never enters the benchmark process."""
     identifier(lease_id)
-    inputs = _checked_inputs()
+    inputs = _checked_inputs(jackknife=jackknife)
+    script = (JACKKNIFE_FILES if jackknife else FILES)["code_sha256"]
     memory = budget.memory_mib or (256 if sys.platform.startswith("linux") else 0)
     with tempfile.TemporaryDirectory(prefix="mh370-") as directory:
         root = Path(directory)
@@ -122,6 +138,7 @@ def measure(lease_id: str, budget: Budget, supersedes: str | None = None) -> Doc
                         _BOOTSTRAP,
                         str(budget.cpu_seconds),
                         str(memory),
+                        script,
                     ],
                     cwd=root,
                     env={},
@@ -135,11 +152,12 @@ def measure(lease_id: str, budget: Budget, supersedes: str | None = None) -> Doc
                 raise ResearchError("Pinned benchmark failed or exceeded its local limits") from exc
             output.seek(0)
             result = document(output.read(MAX_REQUEST))
-    if result.get("benchmark_id") != BENCHMARK:
+    expected = JACKKNIFE_REQUIREMENTS["adapter"] if jackknife else BENCHMARK
+    if result.get("benchmark_id") != expected:
         raise ResearchError("Unexpected local result")
     body: Document = {
         "lease_id": lease_id,
-        "code_sha256": hashlib.sha256(inputs[FILES["code_sha256"]]).hexdigest(),
+        "code_sha256": hashlib.sha256(inputs[script]).hexdigest(),
         "result": result,
         "environment": {
             "python": platform.python_version(),
@@ -245,6 +263,16 @@ def _check_lease(lease: Document, purpose: str) -> None:
         raise ResearchError("Lease expired or missing a time zone")
 
 
+def _compatible_jackknife(task: Document) -> bool:
+    requirements = task.get("requirements")
+    return (
+        task.get("id") == JACKKNIFE_TASK
+        and task.get("benchmark") is None
+        and isinstance(requirements, dict)
+        and all(requirements.get(key) == value for key, value in JACKKNIFE_REQUIREMENTS.items())
+    )
+
+
 def run(
     client: Client,
     budget: Budget,
@@ -252,16 +280,22 @@ def run(
     task_id: str | None = None,
     reproduce: str | None = None,
     supersedes: str | None = None,
+    include_jackknife: bool = False,
 ) -> Iterator[Document]:
     """Bound the entire foreground CLI run, including HTTP waits and claim attempts."""
     if task_id is None and (reproduce or supersedes):
         raise ResearchError("Target one task for reproduction or correction")
+    if task_id == JACKKNIFE_TASK and (not include_jackknife or reproduce):
+        raise ResearchError("Use jackknife --submit for the sensitivity check under review")
     with _deadline(budget.seconds):
         if not json_equal(client.protocol(), local_protocol()):
             raise ResearchError(
                 "Server and reviewed protocol differ. Review the release before continuing."
             )
-        _checked_inputs()
+        if task_id != JACKKNIFE_TASK:
+            _checked_inputs()
+        if include_jackknife:
+            _checked_inputs(jackknife=True)
         if task_id is not None:
             targets = [identifier(task_id)]
         else:
@@ -271,17 +305,24 @@ def run(
                     dict.fromkeys(
                         t["id"]
                         for t in items
-                        if t["status"] == "available" and t["benchmark"] == BENCHMARK
+                        if t["status"] == "available"
+                        and (
+                            include_jackknife
+                            if t["id"] == JACKKNIFE_TASK
+                            else t["benchmark"] == BENCHMARK
+                        )
                     )
                 )
                 if len(targets) >= budget.max_tasks:
                     break
         for target in targets[: budget.max_tasks]:
             task = client.task(target)
+            jackknife = target == JACKKNIFE_TASK
+            compatible = _compatible_jackknife(task) if jackknife else compatible_task(task)
             statuses = {"available", "leased"} if reproduce else {"available"}
             if (
                 task.get("id") != target
-                or not compatible_task(task)
+                or not compatible
                 or not isinstance(task.get("status"), str)
                 or task.get("status") not in statuses
             ):
@@ -293,7 +334,7 @@ def run(
                 raise ResearchError("Claimed task mismatch")
             try:
                 _check_lease(lease, purpose)
-                body = measure(lease_id, budget, supersedes)
+                body = measure(lease_id, budget, supersedes, jackknife=jackknife)
                 key = _save_attempt(body)
             except _DeadlineExpired as exc:
                 raise ResearchError(
@@ -313,6 +354,11 @@ def run(
                 raise ResearchError(
                     f"{exc}. Verify receipt or retry working/outbox/{key}.json with key {key}"
                 ) from exc
+            if jackknife and receipt.get("status") == "published":
+                raise ResearchError(
+                    f"Unexpected automatic publication of {JACKKNIFE_TASK} for key {key}. "
+                    "Stop and check the operator's review policy. Do not retry."
+                )
             yield {"task_id": target, "key": key, "receipt": receipt}
             if receipt.get("status") not in ACCEPTED_STATUSES:
                 return
