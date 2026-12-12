@@ -1,0 +1,36 @@
+{
+  "id": "atsb-bto-2014",
+  "version": "1.0.0",
+  "title": "MH370 pre-takeoff burst timing offset calibration inputs",
+  "organization": "Australian Transport Safety Bureau",
+  "source": "https://www.atsb.gov.au/sites/default/files/investigation-reports/ae-2014-054_mh370_-_definition_of_underwater_search_areas_18aug2014.pdf",
+  "source_title": "MH370 – Definition of Underwater Search Areas",
+  "source_version": "AE-2014-054, 26 June 2014, updated 18 August 2014",
+  "source_locator": "Appendix G, Table 2, all 17 measurements in printed order",
+  "retrieved": "2026-12-12",
+  "access": "Read the linked report, Appendix G. For the offline benchmark use the exact bundled CSV.",
+  "path": "datasets/atsb-bto-2014.csv",
+  "format": "text/csv, ASCII with LF line endings and header",
+  "size_bytes": 407,
+  "sha256": "f850dd940334d913205d10c123288e5e1d86ae012c7c28906c3c27226f705062",
+  "geographic_coverage": "Aircraft terminal at Kuala Lumpur International Airport and Perth ground earth station",
+  "crs": null,
+  "time_coverage_utc": ["2014-03-07T16:00:13Z", "2014-03-07T16:29:52Z"],
+  "columns": {
+    "utc": "Time on 7 March 2014, second precision, repeated times are distinct messages",
+    "bto_us": "Observed burst timing offset in microseconds",
+    "transmission_delay_us": "Modelled round-trip transmission delay in microseconds, printed precision"
+  },
+  "license": "CC-BY-3.0-AU",
+  "license_url": "https://creativecommons.org/licenses/by/3.0/au/",
+  "attribution": "Source: Australian Transport Safety Bureau. © Commonwealth of Australia 2014.",
+  "redistribution": "Adapted numerical selection from the report under CC BY 3.0 Australia. Retain attribution, licence link and modification notice. Report exclusions include third-party material, logos and coat of arms. No claim to the raw Inmarsat logs.",
+  "changes": "Transcribed three columns, normalized headings and omitted derived metrics.",
+  "limitations": [
+    "Rounded modelled delays limit numerical agreement with the published results.",
+    "This small in-sample calculation cannot identify a flight path or estimate an impact location.",
+    "No geographic coordinates occur in this CSV. The two terminal points belong to Table 1."
+  ],
+  "availability": "Bundled exact subset",
+  "verification_status": "Transcribed from official report. Local SHA-256 verified. Independent source review pending."
+}
