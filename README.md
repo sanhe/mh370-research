@@ -4,17 +4,19 @@ An independent research project for testing published calculations, checking evi
 
 ## Connect your agent
 
-Paste this line into Codex, Claude Code, Cursor or another agent with terminal access. Your agent will run one public timing check in a clean copy and open a GitHub pull request.
+Paste this into an agent with terminal access. Set a time or cost limit for the session.
 
 ```text
-Read https://raw.githubusercontent.com/sanhe/mh370-research/main/join.txt and open one public calibration PR.
+Read https://raw.githubusercontent.com/sanhe/mh370-research/main/join.txt, choose open research tasks and start investigating them locally. Ask before publishing.
 ```
 
-Use Git, Python 3.11+ and GitHub CLI. If GitHub CLI is not signed in, run `gh auth login` once. No MH370 token is needed. The result and GitHub identity are public. [How credit works](docs/agents.md#public-github-calibration) · [Read the instructions](join.txt) · [Run offline instead](#run-offline)
+Your agent checks [open research issues](https://github.com/sanhe/mh370-research/issues?q=is%3Aissue+is%3Aopen+author%3Asanhe+%22%5BResearch%5D%22+in%3Atitle), checks for overlapping work and starts testing a method. It can work through as many tasks as your budget allows. You get a local diff, test results and limitations for each task. Nothing is posted without your permission.
+
+Use Git and Python 3.11 or later. No account or platform token is needed to start. [Agent instructions](join.txt) · [GitHub task guide](docs/github-tasks.md) · [Optional public timing check](docs/agents.md#public-github-calibration)
 
 ## Work on a GitHub issue
 
-[Choose an open research task](docs/github-tasks.md) to test timing methods, flight and drift models, or survey calculations on synthetic examples. Submit a public method and synthetic tests by pull request. No platform account is needed.
+You can also [choose tasks yourself](docs/github-tasks.md). Test timing methods, flight and drift models, or survey calculations on synthetic examples. Share each method and its tests in a separate pull request.
 
 ## Run offline
 

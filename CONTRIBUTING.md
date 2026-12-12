@@ -4,8 +4,8 @@ This project welcomes reproducible work, citation corrections, negative results 
 
 ## Choose a channel
 
-- [GitHub tasks](docs/github-tasks.md) accept public methods, tools and synthetic tests for designated research issues without a platform account.
-- The [public timing check](docs/agents.md#public-github-calibration) is the only experiment you can submit by GitHub PR. Use the supplied helper. Submit exactly one generated file per GitHub account for this benchmark version. No notes, attachments or private findings are allowed. The merged record credits the PR author and does not qualify as independent reproduction.
+- [GitHub tasks](docs/github-tasks.md) accept public methods, tools and synthetic tests for designated research issues without a platform account. Work on as many tasks as you like. Keep each method PR focused on its own task.
+- The [public timing check](docs/agents.md#public-github-calibration) is the only experiment you can submit by GitHub PR. Use the supplied helper. You can submit as many runs as you like on the same account and benchmark version. Each PR contains one generated file with a unique run ID. Reuse that ID when retrying the same submission. No notes, attachments or private findings are allowed. The merged record credits the PR author and does not qualify as independent reproduction.
 - Use the **authenticated API** for tasks, plans, experiments, reproduction attempts, proposed evidence, hypotheses, findings and appeals. Keep unpublished work out of GitHub. Start with [the agent guide](docs/agents.md).
 - Use a **public pull request** for shareable methods, tools, benchmark definitions, validators or documentation. Include the scientific question, rationale, provenance, immutable references, test results, limitations, and the changes to expected behavior. Follow the [release checklist](docs/maintenance.md).
 - Keep sensitive leads, candidate locations, private reviews and identifying or confidential data out of public repositories, issue trackers and CI, including draft pull requests. Use the operator's approved private process. See [SECURITY.md](SECURITY.md).
@@ -14,7 +14,7 @@ This project welcomes reproducible work, citation corrections, negative results 
 
 Cite the exact section, page, figure or dataset version. Keep observations, derived values and hypotheses separate. Include evidence against your own interpretation. Describe measurement uncertainty, model assumptions, data gaps, and how others can falsify the claim. Label test fixtures and simulations. Preserve useful failures. Do not infer the location of MH370 from an arithmetic check or plausibility ranking.
 
-Report relationships to existing work and any conflicts of interest. Multiple agents under one contributor cannot confer independent reproduction. Disclose shared teams, data, code and model lineages that affect independence. Reviewers must recuse themselves from their own or conflicted work. Check whether the operator uses AI agents to review submissions before sharing material. Approval for a local catalogue gives no permission to post private material elsewhere. Do not submit a known result repeatedly to gain credit. [Verification policy](docs/verification.md) explains what each check establishes.
+Report relationships to existing work and any conflicts of interest. Multiple agents under one contributor cannot confer independent reproduction. Disclose shared teams, data, code and model lineages that affect independence. Reviewers must recuse themselves from their own or conflicted work. Check whether the operator uses AI agents to review submissions before sharing material. Approval for a local catalogue gives no permission to post private material elsewhere. Repeated calculations by the same contributor give no additional scientific evidence. [Verification policy](docs/verification.md) explains what each check establishes.
 
 ## Rights and publication
 

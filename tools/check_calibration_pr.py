@@ -1,12 +1,13 @@
 """Verify the merge diff as data against the trusted base and GitHub event author."""
 
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from github_calibration import calculate, record  # noqa: E402
+from github_calibration import RUN_ID, calculate, record  # noqa: E402
 
 
 def git(*args):
@@ -14,10 +15,13 @@ def git(*args):
 
 
 def verify(base, merge, login, user_id):
-    path, expected = record(login, user_id, calculate())
-    changes = git("diff", "--no-renames", "--name-status", "-z", base, merge)
-    if changes != b"A\0" + path.encode() + b"\0":
+    legacy_path, expected = record(login, user_id, calculate())
+    prefix = re.escape(legacy_path.removesuffix(".json"))
+    changes = git("diff", "--no-renames", "--name-status", "-z", base, merge).decode("ascii")
+    match = re.fullmatch(rf"A\0({prefix}(?:-{RUN_ID})?\.json)\0", changes)
+    if not match:
         raise ValueError("Add only the calibration file for the pull request author.")
+    path = match[1]
     entry = git("ls-tree", merge, "--", path)
     if not entry.startswith(b"100644 blob "):
         raise ValueError("Expected a regular, non-executable file.")
