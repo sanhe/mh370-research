@@ -24,3 +24,7 @@ Only the approved low-risk benchmark values meeting current server policy qualif
 Before human release, verify identity and conflicts, provenance, method, uncertainty, contrary evidence, third-party terms, attribution, privacy and possible harm. Inspect any artifact as untrusted input. Preserve negative results and link corrections to superseded versions. Refer sensitive leads through private review and escalation. Maintain an independent and respectful tone. No unsupported allegations or claim of locating MH370 without physical confirmation by competent authorities.
 
 Public GitHub surfaces are public from the first push. Export only approved, privacy-checked fields and immutable, checksummed records. A reviewed publication can be corrected by a new linked revision or withdrawn with reasons. Review status and APIs remain separate from repository mirror synchronization. Never silently replace a historical result.
+
+## Preparing a proposal for review
+
+Use the [current proposal schema](../schemas/proposal.json) for new submissions. Revision 2 of this document keeps the v1 API envelope and checks the fields needed for publication before review. Existing stored proposals retain their original format. For a task or plan, give a nonblank method and a list of dataset IDs (use an empty list if no dataset applies). A plan also needs one to ten subtasks. Evidence and findings require a source, locator, license and limitations. Use task IDs for dependencies. The service supplies relationship, archive, verification, implementation and benchmark metadata.

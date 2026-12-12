@@ -29,7 +29,10 @@ The [frozen definition](../benchmarks/atsb-bto-v1.json) and input were committed
 | CSV | `f850dd940334d913205d10c123288e5e1d86ae012c7c28906c3c27226f705062` |
 | Definition | `0bc6236dd1e76dca7fd384e1a3dbb47239692ca1b6647c7e293b86e4e7407bcc` |
 | Baseline | `0a18803b7277d878f637e71cb5c9fa8931836fcdf2607cc5a7711ba926400b36` |
-| Validator | `6e8071c082e077fda7fe289f53f0a0145ee49318df772c7c3c517d7472f7efe4` |
+| Original validator used for the [archived run](../results/49412efc6e3a6db4950d046024637dbd.json) | `6e8071c082e077fda7fe289f53f0a0145ee49318df772c7c3c517d7472f7efe4` |
+| Current validator | `6e05ab6f9f98396724e25d709ae57699aeb1c11f85e6a6fba1de636695ac5b80` |
+
+The validator now checks the [existing v1 limits](../benchmarks/atsb-bto-v1.json) with exact decimal input. The benchmark definition, data, baseline and archived result are unchanged. The archive retains the validator digest from its original run.
 
 ## Method and acceptance
 
@@ -38,7 +41,7 @@ The BTO combines an equipment timing bias with the radio path delay. The [publis
 1. Use every row in the printed order from 16:00:13 to 16:29:52 UTC on 7 March 2014. Retain both messages at 16:00:18 and both at 16:00:23. BTO is recorded, whereas the tabulated transmission delay comes from the calibration geometry. Accept the printed delays as inputs without fitting a satellite orbit.
 2. Compute each bias in microseconds as `b[i] = bto_us[i] - transmission_delay_us[i]`. Give each message equal weight. Compute the unrounded arithmetic mean `m = sum(b) / 17`.
 3. Predicted transmission delay is `bto_us[i] - m`. Subtract it from the table delay to get `m - b[i]`. The peak absolute round-trip path error is `max(abs(m - b[i])) × 0.299792458` km. The multiplier converts microseconds of light travel to kilometres. Dividing by two would change the target to a one-way quantity.
-4. Require the exact dataset digest, benchmark ID, sample count and ordered integer biases. The separate validator recomputes the mean with rational arithmetic and uses the two bias extremes for the peak. Submitted metrics must be finite and within 0.000001 of that calculation in each metric's units. Copying the rounded published values fails this check.
+4. Require the exact dataset digest, benchmark ID, sample count and ordered integer biases. The separate validator recomputes the mean with rational arithmetic and uses the two bias extremes for the peak. The [submission schema](../schemas/submission.json) treats `17`, `17.0` and `1.7e1` as the same integer. The count and row biases must match exactly. Fractions with a nonzero remainder and booleans fail. For each metric the standalone validator reads the JSON decimal token exactly and compares it to the rational reference. The absolute difference must be at most 0.000001 in that metric's units, including the boundary. Preserve the decimal spelling when testing a boundary because parsing into a binary float first can change the input. Copying the rounded published values fails this check.
 5. Apply the wider *publication comparison* separately. Assume the printed delays were rounded to the nearest microsecond, with recorded BTO treated as given. The possible 0.5 μs shift in the mean plus 0.5 μs for the printed target gives 1 μs. For a residual, allow 0.5 μs for each of the row and mean. Converting 1 μs and adding 0.05 km for the displayed peak gives a bound just under 0.35 km. These conservative allowances express display precision. They are not confidence intervals and do not establish the cause of the discrepancies.
 
 ## Measured result
