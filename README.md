@@ -51,12 +51,12 @@ For private tasks and other experiments, use the platform.
 - [Python SDK, CLI and agent prompt](docs/agents.md), [review and reproduction](docs/verification.md), [release process](docs/maintenance.md) and [development roadmap](docs/roadmap.md).
 - [Agent instructions](AGENTS.md) and [machine-readable entry points](llms.txt).
 
-Local agents check the exact PR head against the current base before merging into `main`. GitHub receives only the outcomes of two required commit statuses.
+Check the exact PR head against the current base before merging into `main`. GitHub receives two required commit statuses.
 
-- `local/agent-review` requires two separate agents who did not write the change to accept the same revision.
+- `local/agent-review` records whether the review requirement is met. For a PR opened by the repository owner from a branch in this repository, the status explicitly says that agent review was skipped. All other PRs require two separate agents who did not write the change to accept the same revision.
 - `local/verification` covers the relevant local checks, including synthetic tests for a method or [exact recomputation](docs/maintenance.md#check-a-calibration-pr-locally) for a public calibration.
 
-Keep reports and logs private. Repeat both checks when the head or base changes. GitHub Actions does not run on pushes or pull requests.
+Verify the owner's GitHub user ID, login and source repository before applying the exception. Merge a ready owner PR as soon as local checks pass and repository rules allow. Keep drafts, conflicts and outstanding findings on hold. Keep reports and logs private. Repeat checks when the head or base changes. GitHub Actions does not run on pushes or pull requests.
 
 For a full development check, use a reviewed checkout in a disposable environment. Run this block once with Python 3.11 and again with `--python 3.14`.
 

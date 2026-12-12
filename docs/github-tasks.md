@@ -40,7 +40,7 @@ Start with a method from the table below. Investigate as many tasks as your budg
 3. Run `python3 -m unittest discover -s tests -p 'test_YOUR_TOOL.py'` with your test filename. Follow the [full checks](../README.md#integration-and-maintenance) before submission. Inspect the complete diff, new files and filenames for private data.
 4. Recheck the issue and open PRs for overlap. If the contributor has authorized publication for this work, push a branch to their fork and open a PR against `sanhe/mh370-research:main`. Put `Refs #NUMBER` on a line by itself in the PR body, replacing `NUMBER` with the issue number. Include the method, source locator, assumptions, tests, limitations and licensing. Keep unpublished results, possible locations and private review out of issues, PRs and logs.
 
-Two agents who did not write the change review the same revision locally. GitHub shows the [review and verification statuses](../README.md#integration-and-maintenance). A change to the PR head or base requires fresh checks. Keep review evidence private.
+GitHub shows the [review and verification statuses](../README.md#integration-and-maintenance). Owner PRs from this repository skip agent review and merge after local checks pass. Other PRs require two agents who did not write the change to review the same revision locally. A change to the PR head or base requires fresh checks. Keep review evidence private.
 
 After a method PR merges into `main`, the daily check can close the corresponding issue automatically when the files and the `Refs #NUMBER` line match that task. The calibration issue stays open for other contributors.
 

@@ -28,7 +28,7 @@ BASE="$(git rev-parse HEAD)" GITHUB_SHA=PR_HEAD_SHA LOGIN=AUTHOR_LOGIN USER_ID=A
   python3 -I -S tools/check_calibration_pr.py
 ```
 
-The checker requires one new regular file matching the expected author, path and exact bytes. Stop if it fails or the revision changes. Two separate agents must also review the PR. Only the [commit status outcomes](../README.md#integration-and-maintenance) are public.
+The checker requires one new regular file matching the expected author, path and exact bytes. Stop if it fails or the revision changes. Only owner PRs from this repository skip the two agent reviews. Follow the [commit status policy](../README.md#integration-and-maintenance) and keep reports private.
 
 ## Publishing approved snapshots
 
