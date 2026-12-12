@@ -4,8 +4,8 @@ import csv
 import hashlib
 import io
 import json
-import math
 import sys
+from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 from pathlib import Path
 
@@ -22,15 +22,26 @@ def unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
     return result
 
 
+def number(value: object) -> Fraction | None:
+    if type(value) not in (int, float, Decimal):
+        return None
+    # Match the JSON spelling of floats when check() is called directly.
+    decimal = value if isinstance(value, Decimal) else Decimal(str(value))
+    # Bound powers of ten before constructing a rational from a short exponent token.
+    if not decimal.is_finite() or abs(decimal.adjusted()) > MAX_BYTES:
+        return None
+    return Fraction(decimal)
+
+
 def check(payload: object) -> str | None:
     if not isinstance(payload, dict) or set(payload) != FIELDS:
         return "Send exactly the six fields in the atsb-bto-v1 example result."
     if payload["benchmark_id"] != "atsb-bto-v1" or payload["dataset_sha256"] != SHA256:
         return "Use atsb-bto-v1 and the pinned dataset SHA-256."
-    if type(payload["sample_count"]) is not int or payload["sample_count"] != 17:
+    if number(payload["sample_count"]) != 17:
         return "Include all 17 measurements. Keep messages that share a UTC second."
-    biases = payload["bias_us"]
-    if not isinstance(biases, list) or len(biases) != 17 or any(type(x) is not int for x in biases):
+    values = payload["bias_us"]
+    if not isinstance(values, list) or len(values) != 17:
         return "bias_us must contain 17 signed integers in published row order."
 
     raw = DATA.read_bytes()
@@ -38,18 +49,21 @@ def check(payload: object) -> str | None:
         raise RuntimeError("Unexpected trusted dataset")
     rows = csv.reader(io.StringIO(raw.decode("ascii")))
     next(rows)
-    for index, (value, (_, offset, delay)) in enumerate(zip(biases, rows, strict=True), start=1):
-        if value + int(delay) != int(offset):
+    biases = []
+    for index, (value, (_, offset, delay)) in enumerate(zip(values, rows, strict=True), start=1):
+        bias = int(offset) - int(delay)
+        if number(value) != bias:
             return f"Check bias_us row {index}: subtract transmission delay from BTO."
+        biases.append(bias)
 
     # Independent arithmetic: exact rational mean, then both endpoints of the bias interval.
     center = Fraction(sum(biases), len(biases))
     peak = max(center - min(biases), max(biases) - center) * Fraction(299792458, 10**9)
     for name, calculated in (("mean_bias_us", center), ("peak_error_km", peak)):
-        value = payload[name]
-        if type(value) not in (int, float) or not math.isfinite(value):
+        value = number(payload[name])
+        if value is None:
             return f"{name} must be a finite JSON number."
-        if abs(value - float(calculated)) > 1e-6:
+        if abs(value - calculated) > Fraction(1, 1_000_000):
             return f"Recompute {name} without rounding. Use round-trip km and microseconds."
 
     if abs(center + 495679) > 1 or abs(peak - Fraction("17.7")) > Fraction("0.35"):
@@ -64,8 +78,11 @@ def main() -> None:
         reason = "Limit the result to 4096 UTF-8 bytes."
     else:
         try:
-            reason = check(json.loads(data.decode("utf-8"), object_pairs_hook=unique_object))
-        except (ValueError, RecursionError, OverflowError):
+            payload = json.loads(
+                data.decode("utf-8"), parse_float=Decimal, object_pairs_hook=unique_object
+            )
+            reason = check(payload)
+        except (InvalidOperation, ValueError, RecursionError, OverflowError):
             reason = "Send one valid UTF-8 JSON object with unique keys and finite numbers."
         except (OSError, RuntimeError):
             reason = "Trusted dataset unavailable or changed. Ask the maintainer to verify its hash."

@@ -12,11 +12,20 @@ import tempfile
 from collections.abc import Iterator
 from contextlib import contextmanager, suppress
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 from types import FrameType
 from uuid import uuid4
 
-from .client import MAX_REQUEST, Client, Document, ResearchError, document, identifier
+from .client import (
+    ACCEPTED_STATUSES,
+    MAX_REQUEST,
+    Client,
+    Document,
+    ResearchError,
+    document,
+    identifier,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTBOX = ROOT / "working" / "outbox"
@@ -164,6 +173,20 @@ def compatible_task(task: Document) -> bool:
     )
 
 
+def _check_lease(lease: Document, purpose: str) -> None:
+    if lease.get("purpose") != purpose:
+        raise ResearchError("Claimed lease purpose mismatch")
+    expiry = lease.get("expires_at")
+    if not isinstance(expiry, str):
+        raise ResearchError("Missing or invalid lease expiry")
+    try:
+        deadline = datetime.fromisoformat(expiry)
+    except ValueError as exc:
+        raise ResearchError("Invalid lease expiry") from exc
+    if deadline.tzinfo is None or deadline <= datetime.now(UTC):
+        raise ResearchError("Lease expired or missing a time zone")
+
+
 def run(
     client: Client,
     budget: Budget,
@@ -206,11 +229,13 @@ def run(
                 or task.get("status") not in statuses
             ):
                 raise ResearchError("Task is unavailable or not approved for local automation")
-            lease = client.claim(target, "reproduction" if reproduce else "research", reproduce)
+            purpose = "reproduction" if reproduce else "research"
+            lease = client.claim(target, purpose, reproduce)
             lease_id = identifier(lease.get("id"))
             if lease.get("task_id") != target:
                 raise ResearchError("Claimed task mismatch")
             try:
+                _check_lease(lease, purpose)
                 body = measure(lease_id, budget, supersedes)
                 key = _save_attempt(body)
             except _DeadlineExpired:
@@ -226,5 +251,5 @@ def run(
                     f"{exc}. Verify receipt or retry working/outbox/{key}.json with key {key}"
                 ) from exc
             yield {"task_id": target, "key": key, "receipt": receipt}
-            if receipt.get("status") not in ("published", "pending"):
+            if receipt.get("status") not in ACCEPTED_STATUSES:
                 return
