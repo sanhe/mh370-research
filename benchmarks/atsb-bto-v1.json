@@ -1,0 +1,16 @@
+{
+  "benchmark_id": "atsb-bto-v1",
+  "dataset_id": "atsb-bto-2014",
+  "question": "Can the rounded inputs in ATSB AE-2014-054, Appendix G, Table 2 reproduce the reported timing calibration and peak round-trip path error?",
+  "reference": "https://www.atsb.gov.au/sites/default/files/investigation-reports/ae-2014-054_mh370_-_definition_of_underwater_search_areas_18aug2014.pdf#page=60",
+  "sample_count": 17,
+  "selection": "Every row in printed order, retaining distinct measurements in the same UTC second",
+  "bias_us": "BTO minus tabulated transmission delay for each row",
+  "mean_bias_us": "Unweighted arithmetic mean of all biases, without intermediate rounding",
+  "peak_error_km": "Maximum absolute deviation from the mean bias, multiplied by 0.299792458 km per microsecond",
+  "published": {"mean_bias_us": -495679, "peak_error_km": 17.7},
+  "absolute_tolerance": {"mean_bias_us": 1.0, "peak_error_km": 0.35},
+  "rationale": "Allow 0.5 us for the rounded delay input and 0.5 us for the printed mean. For the peak, allow 1 us for two rounded delay terms, converted to km, plus 0.05 km for the printed peak. BTO values are taken as recorded.",
+  "validation": "Require exact row biases and count. Require both metrics within 0.000001 of recomputation in their own units. Check both reference tolerances separately.",
+  "scope": "A deterministic calibration check on public rounded data. No independent holdout, flight path inference, expert review or discovery claim."
+}
