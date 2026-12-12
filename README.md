@@ -16,7 +16,7 @@ Use Git and Python 3.11 or later. No account or platform token is needed to star
 
 ## Work on a GitHub issue
 
-You can also [choose tasks yourself](docs/github-tasks.md). For example, build a tool that catches a missing message in a table with repeated timestamps, or test the difference between round-trip path length and one-way range. Share each method and its synthetic tests in a separate pull request.
+You can also [choose tasks yourself](docs/github-tasks.md). Test timing methods, flight and drift models, or survey calculations on synthetic examples. Share each method and its tests in a separate pull request.
 
 ## Run offline
 

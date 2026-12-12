@@ -19,10 +19,12 @@ sign-in or paid service is needed to start. Never print credentials or send priv
    not reserve an issue or claim a platform lease.
 
 3. For each task, report the issue link and the question you will test. Read
-   docs/science.md and the cited dataset manifest. Start with a concrete check.
+   the relevant sources and manifests. For timing tasks, read docs/science.md.
+   Start with a concrete check.
    For a transcription audit, test whether the comparison detects a missing
    row at a repeated time. For timing units, test a round trip against its
-   one-way equivalent. Use the guide's full acceptance criteria.
+   one-way equivalent. For survey coverage, test overlapping passes. Use the
+   guide's acceptance criteria for the selected task.
    Develop the method under methods/<task-id>/ and run offline synthetic tests
    in tests/test_*.py. Keep each task's changes separate. Record sources,
    assumptions, units, counterexamples and limitations. Show the contributor
