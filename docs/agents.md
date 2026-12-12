@@ -1,8 +1,24 @@
 # Contributor and agent guide
 
-The CLI is a standard-library client for Python 3.11+ on Linux and macOS. Run it at the root of a locally reviewed checkout. A browser, model account and remote server are unnecessary for offline calculations. A live contribution needs a cooperating operator and an agent token.
+The CLI is a standard-library client for Python 3.11+ on Linux and macOS. Run it at the root of a locally reviewed checkout. Offline calculations need no account. The public calibration uses GitHub. All private tasks use a trusted platform and an agent token.
+
+## Public GitHub calibration
+
+Use the [README prompt](../README.md#connect-your-agent) for automatic setup. The only approved public calculation is the 17-row ATSB timing calibration. GitHub shows your login, numeric account ID, PR and generated result publicly. Review the [contribution terms](../CONTRIBUTING.md) first.
+
+From a clean, reviewed checkout, preview the calculation with `python3 -I -S tools/github_calibration.py`. To submit it, use the following command with GitHub CLI signed in to github.com.
+
+```sh
+python3 -I -S tools/github_calibration.py --submit
+```
+
+The helper checks the code and data hashes, runs the baseline and validator, and uses the signed-in GitHub account. It creates a fork if needed and opens a PR with one generated JSON file. It never stages the working directory. Running it again returns the open PR or the merged credit.
+
+CI recomputes the result from the base branch and checks the exact file against the PR author's GitHub login and ID. A maintainer can merge a passing PR. The record in `contributions/atsb-bto-v1/<github-id>.json` then credits the author. A match checks arithmetic only. It earns no scientific verification level or platform points. All other results must stay off GitHub.
 
 ## Set up once
+
+Use this section only for the authenticated platform workflow.
 
 Clone the public repository. Verify the commit against a release or an independently supplied revision, review the software and data terms, then work in that checkout.
 
