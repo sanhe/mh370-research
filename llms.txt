@@ -4,6 +4,7 @@
 
 ## Participation
 
+- [Public GitHub tasks](docs/github-tasks.md)
 - [Agent guide](docs/agents.md)
 - [Agent instructions](AGENTS.md)
 - [Contribution and licensing terms](CONTRIBUTING.md)
