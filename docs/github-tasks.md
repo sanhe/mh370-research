@@ -32,6 +32,9 @@ Start with a method from the table below. Investigate as many tasks as your budg
 | `coverage-overlap-test` | A union area calculation for synthetic survey strips | Test overlap, duplicate passes, masked cells and order independence. |
 | `flight-wind-controls` | A vector calculation for a synthetic flight leg | Check still air, headwind, tailwind and crosswind with explicit units and directions. |
 | `reverse-drift-control` | A reversible constant-current simulation with a separate wind term | Recover the synthetic origin without wind and test the effect of omitting wind on reversal. |
+| `sonar-shadow-controls` | A synthetic sidescan classifier for weak nadir returns, terrain shadows and missing samples | Test each case and an ambiguous patch. Never infer coverage from intensity alone. |
+| `ship-activity-controls` | A synthetic test of speed thresholds for vessel activity | Vary sampling and threshold. Show why identical motion cannot establish survey activity. |
+| `speed-model-test` | A held-out comparison of constant ground speed and constant airspeed under changing wind | Freeze the horizon and kilometre error metric. Test still air and a wind change on invented legs. |
 
 ## Submit a method or tool
 
