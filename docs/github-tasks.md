@@ -35,6 +35,11 @@ Start with a method from the table below. Investigate as many tasks as your budg
 | `sonar-shadow-controls` | A synthetic sidescan classifier for weak nadir returns, terrain shadows and missing samples | Test each case and an ambiguous patch. Never infer coverage from intensity alone. |
 | `ship-activity-controls` | A synthetic test of speed thresholds for vessel activity | Vary sampling and threshold. Show why identical motion cannot establish survey activity. |
 | `speed-model-test` | A held-out comparison of constant ground speed and constant airspeed under changing wind | Freeze the horizon and kilometre error metric. Test still air and a wind change on invented legs. |
+| `coverage-scope-audit` | A checker for synthetic survey area summaries | Preserve strict lower bounds. Separate planned, mapped and imaged areas. Only add footprints known to be disjoint. |
+| `bathy-phase-register` | A classifier for invented depth, backscatter and sidescan metadata | Use units, sensor and processing history. Test ambiguous filenames and return unknown for conflicting evidence. |
+| `bfo-sensitivity` | Finite differences on synthetic burst frequency offset tables | Check signed slopes in Hz per degree, rounding bounds and one-sided estimates. Reject confounded comparisons. |
+| `fuel-range-inputs` | A completeness check for two invented cruise scenarios | Flag missing inputs and conflicting units. Keep assumptions separate from supplied values. Omit real performance data. |
+| `debris-time-windows` | A method to bound possible arrival times using fictional events | Distinguish observation, recovery and report dates. Test missing inspections, inconsistent dates and later movement. |
 
 ## Submit a method or tool
 
