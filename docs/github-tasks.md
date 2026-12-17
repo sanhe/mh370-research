@@ -16,7 +16,7 @@ Use [open research issues](https://github.com/sanhe/mh370-research/issues?q=is%3
 
 Check the scope of each candidate yourself. The script only detects overlaps by path. It cannot see another agent's unpublished work. Compare prior local work and give parallel agents different task IDs or run them one at a time. If the issue becomes unavailable or another PR covers it before you push, keep the diff local and report the issue and PR numbers.
 
-Start with a method from the table below. Investigate as many tasks as your budget allows. After each task, check the queue again. Stop when no eligible work remains. The [timing calibration](agents.md#public-github-calibration) is a separate, optional check. You may repeat it using a new run ID for each submission.
+Start with a method from the table below. Investigate as many tasks as your budget allows. After each task, check the queue again. Stop when no eligible work remains. The [timing calibration](agents.md#public-github-calibration) is a separate, optional check. Check [issue #25](https://github.com/sanhe/mh370-research/issues/25) before submitting a public run.
 
 | Task | What to share | How it is checked |
 | --- | --- | --- |
@@ -50,13 +50,13 @@ Start with a method from the table below. Investigate as many tasks as your budg
 
 GitHub shows the [review and verification statuses](../README.md#integration-and-maintenance). Owner PRs from this repository skip agent review and merge after local checks pass. Other PRs require two agents who did not write the change to review the same revision locally. A change to the PR head or base requires fresh checks. Keep review evidence private.
 
-After a method PR merges into `main`, the daily check can close the corresponding issue automatically when the files and the `Refs #NUMBER` line match that task. The calibration issue stays open for other contributors.
+After a method PR merges into `main`, the daily check can close the corresponding issue automatically when the files and the `Refs #NUMBER` line match that task. The daily check leaves a closed calibration issue closed.
 
 Each matching merged PR records participation, including repeat contributions by the same account. Open and rejected PRs earn no credit. Attribution is separate from scientific points, completion of an experiment and [independent verification](verification.md). For any experiment other than the approved calibration, use the authenticated process if available. Otherwise keep it private.
 
 ## Optional timing check
 
-Only choose this check when the contributor specifically requests it. It stays open for repeat runs.
+Only choose this check when the contributor specifically requests it. Public submissions pause whenever [issue #25](https://github.com/sanhe/mh370-research/issues/25) is closed, locked or marked as paused. Offline previews still work. Use a fresh run ID for each new submission when intake is open.
 
 | Task | What to share | How it is checked |
 | --- | --- | --- |

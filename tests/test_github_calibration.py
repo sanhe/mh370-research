@@ -26,11 +26,21 @@ class GitHubCalibrationTests(unittest.TestCase):
         self.calls = []
         self.credits = set()
         self.pending = {}
+        self.issue = {
+            "number": 25,
+            "state": "open",
+            "locked": False,
+            "user": {"id": 6287052, "login": "sanhe"},
+            "body": "<!-- mh370-task:v1:timing-calibration -->\n"
+            "**Open for contributions** · `timing-calibration`\n",
+        }
 
     def github(self, path, method="GET", **body):
         self.calls.append((path, method, body))
         if path == "user":
             return {"id": 73, "login": "Alice"}
+        if path == "repos/sanhe/mh370-research/issues/25":
+            return self.issue
         if "/pulls?" in path:
             head = parse_qs(urlsplit(path).query)["head"][0]
             return [self.pending[head]] if head in self.pending else []
@@ -48,6 +58,38 @@ class GitHubCalibrationTests(unittest.TestCase):
             }
             return self.pending[body["head"]]
         return {}
+
+    def test_unavailable_calibration_never_writes(self):
+        for change in (
+            {"state": "closed"}, {"locked": True}, {"number": 26}, {"body": "Paused"},
+            {"user": {"id": 73, "login": "Alice"}}, {"pull_request": {}},
+        ):
+            self.calls.clear()
+            with (
+                self.subTest(change=change),
+                patch.dict(self.issue, change),
+                patch.object(calibration, "github", self.github),
+                patch("sys.stderr", new_callable=io.StringIO),
+                self.assertRaisesRegex(ValueError, "#25"),
+            ):
+                calibration.submit(self.run_id)
+            self.assertTrue(all(method == "GET" for _, method, _ in self.calls))
+
+    def test_closure_during_submission_stops_the_next_write(self):
+        def closing(path, method="GET", **body):
+            result = self.github(path, method, **body)
+            if method == "POST" and path.endswith("/git/refs"):
+                self.issue["state"] = "closed"
+            return result
+
+        with (
+            patch.object(calibration, "github", closing),
+            patch("sys.stderr", new_callable=io.StringIO),
+            self.assertRaisesRegex(ValueError, "#25"),
+        ):
+            calibration.submit(self.run_id)
+        writes = [path for path, method, _ in self.calls if method != "GET"]
+        self.assertEqual(writes, ["repos/sanhe/mh370-research/forks", "repos/Alice/mh370-research/git/refs"])
 
     def test_submit_forks_once_and_sends_only_the_public_calculation(self):
         with (
@@ -90,6 +132,7 @@ class GitHubCalibrationTests(unittest.TestCase):
             self.assertEqual(base64.b64decode(body["content"]), self.data)
 
     def test_retry_uses_the_same_pr_or_credit_without_writes(self):
+        self.issue["state"] = "closed"
         self.pending["Alice:" + self.branch] = {"html_url": "existing"}
         with (
             patch.object(calibration, "github", self.github),

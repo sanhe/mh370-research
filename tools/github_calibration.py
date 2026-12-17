@@ -86,6 +86,25 @@ def github(path, method="GET", **fields):
     return json.loads(proc.stdout)
 
 
+def require_open_calibration():
+    issue = github(f"{API}/issues/25")
+    marker = (
+        "<!-- mh370-task:v1:timing-calibration -->\n"
+        "**Open for contributions** · `timing-calibration`\n"
+    )
+    if not (
+        isinstance(issue, dict)
+        and issue.get("number") == 25
+        and "pull_request" not in issue
+        and issue.get("state") == "open"
+        and issue.get("locked") is False
+        and (issue.get("user") or {}).get("id") == 6287052
+        and (issue.get("user") or {}).get("login") == "sanhe"
+        and (issue.get("body") or "").replace("\r\n", "\n").startswith(marker)
+    ):
+        raise ValueError("Public calibration is paused or unavailable. Check issue #25.")
+
+
 def submit(run_id=None):
     if run_id is None:
         run_id = uuid.uuid4().hex
@@ -112,6 +131,7 @@ def submit(run_id=None):
 
     target = API
     if login.lower() != UPSTREAM.split("/")[0]:
+        require_open_calibration()
         fork = github(f"{API}/forks", "POST", default_branch_only=True)
         if fork["owner"]["id"] != user_id or not fork["fork"]:
             raise ValueError("Unexpected fork owner or repository.")
@@ -129,6 +149,7 @@ def submit(run_id=None):
     refs = github(f"{target}/git/matching-refs/heads/{branch}")
     ref = next((r for r in refs if r["ref"] == f"refs/heads/{branch}"), None)
     if ref is None:
+        require_open_calibration()
         github(f"{target}/git/refs", "POST", ref=f"refs/heads/{branch}", sha=base)
     if ref is not None and ref["object"]["sha"] != base:
         diff = github(f"{target}/compare/{base}...{ref['object']['sha']}")
@@ -140,6 +161,7 @@ def submit(run_id=None):
             raise ValueError("Existing calibration differs. No change was made.")
     else:
         identity = {"name": login, "email": f"{user_id}+{login}@users.noreply.github.com"}
+        require_open_calibration()
         github(
             f"{target}/contents/{path}",
             "PUT",
@@ -149,6 +171,7 @@ def submit(run_id=None):
             message=f"Check the public ATSB timing calibration for {login}",
             content=base64.b64encode(content).decode("ascii"),
         )
+    require_open_calibration()
     pr = github(
         f"{API}/pulls",
         "POST",

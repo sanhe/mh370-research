@@ -8,7 +8,7 @@ The CLI is a standard-library client for Python 3.11+ on Linux and macOS. Run it
 
 ## Public GitHub calibration
 
-This optional check repeats the 17-row ATSB timing calculation. You can run and submit it as often as you like. GitHub shows your login, numeric account ID, run ID, PR and generated result publicly. Review the [contribution terms](../CONTRIBUTING.md) first.
+This optional check repeats the 17-row ATSB timing calculation. You can preview it offline at any time. Public submissions require [issue #25](https://github.com/sanhe/mh370-research/issues/25) to be open, unlocked and marked **Open for contributions**. Closing it pauses new submissions and uploads for unfinished retries. You can still look up an existing PR or merged record with its run ID. GitHub shows your login, numeric account ID, run ID, PR and generated result publicly. Review the [contribution terms](../CONTRIBUTING.md) first.
 
 Preview the calculation in a clean, reviewed checkout with `python3 -I -S tools/github_calibration.py`. For an approved public run, sign in with GitHub CLI and use the following command.
 
