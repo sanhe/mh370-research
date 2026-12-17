@@ -71,6 +71,16 @@ class SpeedModelTest(unittest.TestCase):
         self.assertEqual(inputs(changed, PLAN), inputs(F2, PLAN))
         self.assertEqual(error_km(changed, PLAN, "air"), 300)
 
+    def test_reserved_window_cannot_be_copied_with_a_different_tail(self) -> None:
+        # A fourth hour is never scored. It cannot make the first three independent.
+        longer = replace(F4, hours=(*F4.hours, Hour(800, 0)))
+        another = replace(F4, hours=(*F4.hours, Hour(900, 0)))
+        for held, other in ((F4, longer), (longer, F4), (longer, another)):
+            with self.subTest(held=held, other=other), self.assertRaisesRegex(ValueError, "copies"):
+                select(PLAN, [F1, held, replace(other, name="copy")])
+        distinct = replace(F4, name="other", hours=(*F4.hours[:2], Hour(810, 0)))
+        self.assertEqual(split(PLAN, [distinct, F4]), ([distinct], F4))
+
     def test_invalid_inputs(self) -> None:
         with self.assertRaises(ValueError):
             inputs(Flight("short", F1.hours[:2]), PLAN)

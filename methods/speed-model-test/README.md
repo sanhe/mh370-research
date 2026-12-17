@@ -61,8 +61,9 @@ forecast as −10 km/h instead of −30 km/h, the airspeed model would miss by
 
 - Changing every value of F4 leaves the development scores and choice
   unchanged.
-- A development flight that copies F4's legs under another name is
-  rejected, as are duplicate names.
+- A development flight cannot copy F4's fit and forecast hours under
+  another name. Extra legs after the forecast do not affect this check.
+  Duplicate names are also rejected.
 - Changing the airspeed after the window changes the truth but not the
   model inputs.
 
