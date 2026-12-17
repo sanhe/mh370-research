@@ -21,6 +21,8 @@ Future execution of new contributed code would require separately provisioned, d
 
 ## Check a calibration PR locally
 
+For new calibration PRs, confirm that [issue #25](https://github.com/sanhe/mh370-research/issues/25) is open, unlocked and marked **Open for contributions** before verification and again before merging. Hold the PR if intake is paused. This does not affect audits of merged records.
+
 Use a clean checkout of the reviewed base with both commits available locally. Confirm that the PR includes the current base. Obtain the head SHA, author login and numeric user ID from the PR metadata. Replace the three placeholders below. The checker reads the proposed file from Git as data and runs only the base calculation.
 
 ```sh
