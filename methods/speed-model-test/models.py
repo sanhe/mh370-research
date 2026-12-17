@@ -98,7 +98,9 @@ def split(plan: Plan, flights: Sequence[Flight]) -> tuple[list[Flight], Flight]:
     development = [f for f in flights if f.name != plan.holdout]
     if len(reserved) != 1 or not development:
         raise ValueError("Reserve exactly one flight and keep at least one for development.")
-    if any(f.hours == reserved[0].hours for f in development):
+    stop = plan.fit_h + plan.horizon_h
+    held_out = reserved[0].hours[:stop]
+    if any(f.hours[:stop] == held_out for f in development):
         raise ValueError("A development flight copies the reserved flight.")
     return development, reserved[0]
 
