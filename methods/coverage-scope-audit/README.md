@@ -31,6 +31,8 @@ overlap.
    of a mapped area, and neither is evidence of an imaged one.
 2. Each sign becomes an interval. `> 100` is (100, ∞), and `<= 300` is
    [0, 300]. Strictness is kept exactly, so `> 100` never becomes `= 100`.
+   Areas are nonnegative. The checker rejects `< 0` before combining entries
+   and treats `<= 0` as exactly zero.
 3. Statements about the same footprint are intersected. `= 50` with `>= 40`
    gives `= 50`. Contradictory statements are rejected.
 4. Separate footprints are added only when a cited `disjoint` relation

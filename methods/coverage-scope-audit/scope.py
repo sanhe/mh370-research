@@ -113,6 +113,8 @@ def _validate(entries: list[Entry], evidence: Evidence) -> None:
             or e.km2 < 0
         ):
             raise ValueError(f"{e.name}: invalid period or area.")
+        if e.sign == "<" and e.km2 == 0:
+            raise ScopeError(f"{e.name}: no nonnegative area satisfies < 0 km².")
     for pair, (kind, source) in evidence.items():
         if len(pair) != 2 or kind not in RELATIONS or not source.strip():
             raise ValueError("Each relation joins two entries and cites its source.")

@@ -86,3 +86,13 @@ class CoverageScopeAudit(unittest.TestCase):
             total([A, A], {})
         with self.assertRaises(ScopeError):
             total([], {})
+
+    def test_strict_zero_upper_bound_is_impossible_even_before_aggregation(self) -> None:
+        invalid = A._replace(sign="<", km2=0)
+        for rows in ([invalid], [invalid, B], [B, invalid]):
+            with self.subTest(rows=rows), self.assertRaises(ScopeError):
+                total(rows, DOCUMENTED)
+        self.assertIn("refused", scope.audit([invalid], {})["imaged"])
+        zero = invalid._replace(sign="<=")
+        self.assertEqual(str(total([zero], {}).area), "= 0 km²")
+        self.assertEqual(str(total([zero, B], DOCUMENTED).area), "= 50 km²")
