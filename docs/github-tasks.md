@@ -40,6 +40,16 @@ Start with a method from the table below. Investigate as many tasks as your budg
 | `bfo-sensitivity` | Finite differences on synthetic burst frequency offset tables | Check signed slopes in Hz per degree, rounding bounds and one-sided estimates. Reject confounded comparisons. |
 | `fuel-range-inputs` | A completeness check for two invented cruise scenarios | Flag missing inputs and conflicting units. Keep assumptions separate from supplied values. Omit real performance data. |
 | `debris-time-windows` | A method to bound possible arrival times using fictional events | Distinguish observation, recovery and report dates. Test missing inspections, inconsistent dates and later movement. |
+| `timing-clock-offset` | A check for a common offset in synthetic timing residuals | Add a constant to all residuals and then to one row. Check the mean, centred residuals and successive differences. |
+| `track-gap-bounds` | Bounds on distance between two invented planar fixes with a speed cap | Test a straight leg, a detour, coincident endpoints and an impossible time gap. Keep distance separate from displacement. |
+| `fuel-mass-balance` | A fuel ledger for invented constant burn rates over unequal intervals | Check mass conservation, a split interval, zero burn and exact exhaustion. Flag demand beyond the available mass. |
+| `drift-step-convergence` | A forward Euler check for a one-dimensional current that varies linearly with time | Compare the endpoint with the exact integral at three step sizes. Test a constant current and a reversal. |
+| `coverage-cell-edges` | A comparison of cell-centre and exact area counts for a synthetic rectangle | Translate a rectangle by half a cell. Check boundary ties, clipping and invariance of exact area inside the grid. |
+| `bfo-time-brackets` | Linear interpolation of invented frequency offsets at irregular times | Recover an affine signal and exact samples. Reject conflicting duplicates, extrapolation and gaps above a stated limit. |
+| `bearing-wrap-errors` | A signed circular difference for invented bearings | Test both directions across north, extra full turns and exactly opposite bearings. Check antisymmetry away from half turns. |
+| `sonar-slant-range` | A planar conversion from synthetic slant range to horizontal distance | Use a right triangle, the nadir limit and a slant range shorter than the sensor height. Check the inverse conversion. |
+| `debris-effort-rates` | A comparison of pooled and per-session rates for invented inspection counts | Test unequal effort, a zero count with positive effort, missing effort and an impossible count at zero effort. |
+| `drift-frame-rotation` | A rotation test for invented current and windage vectors in a plane | Compare rotating the sum with summing rotated components. Test a quarter turn, an inverse rotation and cancellation. |
 
 ## Submit a method or tool
 
