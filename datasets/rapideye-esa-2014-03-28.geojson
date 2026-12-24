@@ -1,0 +1,167 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "RE__OPER_MSI_IMG_3A_20140328T173339_N17-248_W091-081_4060",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -91.19986,
+              17.13612
+            ],
+            [
+              -90.96496,
+              17.13389
+            ],
+            [
+              -90.96248,
+              17.35973
+            ],
+            [
+              -91.19767,
+              17.36199
+            ],
+            [
+              -91.19986,
+              17.13612
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "RapidEye tile 1547023",
+        "kind": "estimate",
+        "role": "Nominal tile outline for a catalogue scene. Not the catalogue footprint.",
+        "collection": "RapidEye.ESA.archive",
+        "product_type": "MSI_IMG_3A",
+        "start_utc": "2014-03-28T17:33:39Z",
+        "end_utc": null,
+        "center": [
+          -91.081,
+          17.248
+        ],
+        "derived_tile_id": "1547023",
+        "center_offset_m": [
+          26,
+          4
+        ],
+        "source": "FedEO listing of the RapidEye ESA archive, March 2014, first page",
+        "source_url": "https://fedeo.ceos.org/series/eo:organisationName/ESA@ESRIN/RapidEye.ESA.archive/2014/03",
+        "version": "Stored copy of unknown date, read 2026-12-24",
+        "uncertainty": "Start time and centre are read from the scene ID. The outline is calculated. Actual coverage may be smaller.",
+        "license": "https://creativecommons.org/licenses/by/4.0/ for the calculated outline. ESA terms apply to the catalogue record."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "RE__OPER_MSI_IMG_3A_20140328T173339_N17-683_W091-302_4060",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -91.42169,
+              17.57172
+            ],
+            [
+              -91.1862,
+              17.5697
+            ],
+            [
+              -91.18394,
+              17.79556
+            ],
+            [
+              -91.41972,
+              17.79761
+            ],
+            [
+              -91.42169,
+              17.57172
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "RapidEye tile 1547222",
+        "kind": "estimate",
+        "role": "Nominal tile outline for a catalogue scene. Not the catalogue footprint.",
+        "collection": "RapidEye.ESA.archive",
+        "product_type": "MSI_IMG_3A",
+        "start_utc": "2014-03-28T17:33:39Z",
+        "end_utc": null,
+        "center": [
+          -91.302,
+          17.683
+        ],
+        "derived_tile_id": "1547222",
+        "center_offset_m": [
+          95,
+          -75
+        ],
+        "source": "FedEO listing of the RapidEye ESA archive, March 2014, first page",
+        "source_url": "https://fedeo.ceos.org/series/eo:organisationName/ESA@ESRIN/RapidEye.ESA.archive/2014/03",
+        "version": "Stored copy of unknown date, read 2026-12-24",
+        "uncertainty": "Start time and centre are read from the scene ID. The outline is calculated. Actual coverage may be smaller.",
+        "license": "https://creativecommons.org/licenses/by/4.0/ for the calculated outline. ESA terms apply to the catalogue record."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "RE__OPER_MSI_IMG_3A_20140328T173339_N17-025_W091-306_4060",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -91.42721,
+              16.92114
+            ],
+            [
+              -91.19255,
+              16.9192
+            ],
+            [
+              -91.19038,
+              17.14507
+            ],
+            [
+              -91.42532,
+              17.14704
+            ],
+            [
+              -91.42721,
+              16.92114
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "RapidEye tile 1546922",
+        "kind": "estimate",
+        "role": "Nominal tile outline for a catalogue scene. Not the catalogue footprint.",
+        "collection": "RapidEye.ESA.archive",
+        "product_type": "MSI_IMG_3A",
+        "start_utc": "2014-03-28T17:33:39Z",
+        "end_utc": null,
+        "center": [
+          -91.306,
+          17.025
+        ],
+        "derived_tile_id": "1546922",
+        "center_offset_m": [
+          313,
+          -899
+        ],
+        "source": "FedEO listing of the RapidEye ESA archive, March 2014, first page",
+        "source_url": "https://fedeo.ceos.org/series/eo:organisationName/ESA@ESRIN/RapidEye.ESA.archive/2014/03",
+        "version": "Stored copy of unknown date, read 2026-12-24",
+        "uncertainty": "Start time and centre are read from the scene ID. The outline is calculated. Actual coverage may be smaller.",
+        "license": "https://creativecommons.org/licenses/by/4.0/ for the calculated outline. ESA terms apply to the catalogue record."
+      }
+    }
+  ]
+}

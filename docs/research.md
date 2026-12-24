@@ -25,8 +25,20 @@ The [machine-readable registry](../datasets/registry.json) separates bundled inp
 | [Historical map context](../datasets/manifests/atsb-map-context.json) | Two calibration estimates, one known aircraft position, a superseded proposal and three conditional model crossings. | Use the sourced GeoJSON with its original dates and uncertainty. This layer cannot measure search coverage. |
 | [Phase Two sonar catalogue](https://researchdata.edu.au/the-search-flight-processed-data/4062902) | [Geoscience Australia](https://www.ga.gov.au/scientific-topics/marine-and-coastal/showcase/mh370-data-release) separates Phase One bathymetry from the higher-resolution vehicle surveys. The [technical FAQ](https://www.ga.gov.au/scientific-topics/marine-and-coastal/showcase/mh370-data-release/faqs) describes 10 cm imagery and weak coverage beneath a sidescan instrument. | Do not convert the catalogue bounding box to a footprint. Request a small tile plus navigation and quality metadata before testing a coverage mask. The catalogue's rights field is unspecified. Confirm file-specific permissions, encoding and bytes first. |
 | [CSIRO drift trajectories](https://researchdata.edu.au/mh370-drift-modelling/4138073) | Catalogue v1 credits David Griffin and CSIRO and lists CC BY 4.0. The [collection](https://data.csiro.au/collection/csiro:22476) did not expose a usable file list in this review. [Drift reports I–IV](https://www.atsb.gov.au/csiro-mh370-drift-reports) document the modelling and interpretation. | Verify a sample's variables, format, size and coverage. Evaluate against reserved buoy tracks with known times. Comparing only to outputs of the same model cannot establish predictive skill. |
+| [RapidEye scenes, 28 March 2014](../datasets/manifests/rapideye-esa-2014-03-28.json) | One stored page of the ESA archive listing names three scenes. ESA has suspended the collection. | Keep the three scenes as a partial list. Do not count or rule out scenes until the full listing is available. |
 
 We found no basis in these historical releases to assume access to recent Ocean Infinity raw surveys. Unknown or masked coverage must remain unknown. Synthetic examples belong only in tests.
+
+### RapidEye access on 24 December 2026
+
+We asked which RapidEye scenes were acquired worldwide on 28 March 2014 UTC, with scene IDs, times and footprints. No free source we checked could answer in full.
+
+- **ESA archive.** [ESA's notice of 16 June 2026](https://earth.esa.int/eogateway/news/temporary-closure-of-third-party-mission-esa-archive-data-collections) lists the RapidEye ESA archive among collections unavailable from 30 June during a move to a new service. ESA expects to announce the reopening schedule in the first quarter of 2027. The [collection page in EO-CAT](https://eocat.esa.int/eo-catalogue/collections/RapidEye.ESA.archive?httpAccept=text%2Fhtml) timed out. We do not know whether the two are related.
+- **ESA MAAP catalogue.** A search for the date returned zero scenes. The same search without a date also returned zero for the whole collection. We treat this as a gap in the catalogue. It says nothing about acquisitions on that day.
+- **FedEO.** A stored copy of the [March 2014 listing](https://fedeo.ceos.org/series/eo:organisationName/ESA@ESRIN/RapidEye.ESA.archive/2014/03) shows three scenes starting at 17:33:39 UTC near the border of Mexico and Guatemala. Only 20 of 81 to 100 records were visible. The site's robots.txt rules disallow automated access to the remaining pages, so we stopped there.
+- **Planet.** Support said the free trial excludes the RapidEye archive and pointed to a university programme and the ESA catalogue. The request closed on 23 December 2026. Our question about a free export of metadata alone was not answered.
+
+The [GeoJSON](../datasets/rapideye-esa-2014-03-28.geojson) holds the three scenes with calculated tile outlines. Replace them with catalogue footprints when access returns.
 
 ## How to read the map
 

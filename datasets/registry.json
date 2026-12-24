@@ -3,7 +3,8 @@
   "checked": "2026-12-12",
   "bundled": {
     "atsb-bto-2014": "datasets/manifests/atsb-bto-2014.json",
-    "atsb-map-context": "datasets/manifests/atsb-map-context.json"
+    "atsb-map-context": "datasets/manifests/atsb-map-context.json",
+    "rapideye-esa-2014-03-28": "datasets/manifests/rapideye-esa-2014-03-28.json"
   },
   "leads": {
     "csiro-drift-22476": {
