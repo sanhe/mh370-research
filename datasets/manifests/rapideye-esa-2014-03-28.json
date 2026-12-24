@@ -1,0 +1,38 @@
+{
+  "id": "rapideye-esa-2014-03-28",
+  "version": "1.0.0",
+  "title": "Partial list of RapidEye scenes from 28 March 2014 in the ESA archive",
+  "organization": "European Space Agency, RapidEye ESA archive",
+  "source": "https://fedeo.ceos.org/series/eo:organisationName/ESA@ESRIN/RapidEye.ESA.archive/2014/03",
+  "source_title": "RapidEye ESA archive 2014-03, FedEO Clearinghouse",
+  "source_version": "Stored copy of the first listing page. Copy date unknown.",
+  "source_locator": "Item links containing 20140328 among the 20 records on the first page",
+  "additional_source": "https://earth.esa.int/eogateway/news/temporary-closure-of-third-party-mission-esa-archive-data-collections",
+  "additional_locator": "ESA notice of 16 June 2026 listing the RapidEye ESA archive among collections unavailable from 30 June 2026",
+  "retrieved": "2026-12-24",
+  "access": "Use the bundled GeoJSON for the three known scenes. The full list for the day was unavailable on 24 December 2026.",
+  "path": "datasets/rapideye-esa-2014-03-28.geojson",
+  "format": "application/geo+json",
+  "size_bytes": 5049,
+  "sha256": "1d613e1b23d6ade183aad566c8d1e2723e9c8eaf56c14d0641b8fd3553f6be4e",
+  "geographic_coverage": "Three tiles near the border of Mexico and Guatemala",
+  "crs": "OGC:CRS84, longitude then latitude, decimal degrees. Outlines calculated in UTM zone 15N on WGS84.",
+  "license": "CC-BY-4.0 for the calculated outlines and annotations. ESA Third Party Missions terms apply to the catalogue records.",
+  "attribution": "Scene identifiers from the RapidEye ESA archive, European Space Agency. RapidEye data are a Planet product.",
+  "redistribution": "Only three scene identifiers are quoted. No imagery, catalogue footprint or other catalogue metadata is included. Review the ESA terms before adding any.",
+  "changes": "Read start time and centre from each scene ID. Matched each centre to the nearest cell of a 24 km UTM grid and drew a 25 km square around the cell centre. Rounded to five decimal places.",
+  "method": {
+    "column_center_easting_m": "500000 + (column - 14.5) * 24000",
+    "row_center_northing_m": "(row - 390.5) * 24000, negative south of the equator",
+    "tile_id": "UTM zone, three-digit row, two-digit column",
+    "check": "The grid was inferred from published tile IDs, not taken from a product specification. It gives tile 2123318 for the ESA scene centred at 34.157 S, 56.088 W, as published."
+  },
+  "limitations": [
+    "The listing is incomplete. Its last page starts at record 81 with 20 records per page, so March 2014 held 81 to 100 records. Only the first 20 were read. Other scenes from 28 March may exist.",
+    "The outlines are not catalogue footprints. Partly filled tiles cover less ground.",
+    "The ESA archive is a subset of the full RapidEye archive. This file cannot show which scenes were acquired worldwide.",
+    "Scene end times, satellite numbers and cloud cover are unknown."
+  ],
+  "availability": "Bundled",
+  "verification_status": "Hash checked. Scene IDs were not confirmed against a live catalogue. Independent review pending."
+}
